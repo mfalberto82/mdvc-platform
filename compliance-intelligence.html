@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MDVC Compliance Intelligence — Evidence Search</title>
+<style>
+  :root {
+    --navy: #1A237E; --blue: #3949AB; --light: #E8EAF6;
+    --green: #00695C; --amber: #F57F17; --red: #c0392b;
+    --gray: #616161; --border: #C5CAE9; --bg: #FAFAFA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Calibri, sans-serif; background: var(--bg); color: #1a1a1a; padding-top: 5px; }
+
+  /* ── Header ── */
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+    color: white; padding: 20px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  }
+  header .logo { display: flex; align-items: center; gap: 14px; }
+  header .logo svg { width: 40px; height: 40px; }
+  header h1 { font-size: 1.25rem; font-weight: 700; }
+  header p  { font-size: .8rem; opacity: .85; margin-top: 2px; }
+  header nav a {
+    color: rgba(255,255,255,.85); text-decoration: none;
+    font-size: .82rem; margin-left: 18px;
+    padding: 6px 12px; border: 1px solid rgba(255,255,255,.3);
+    border-radius: 6px; transition: all .2s;
+  }
+  header nav a:hover { background: rgba(255,255,255,.15); color: white; }
+
+  /* ── Workflow bar ── */
+  .workflow {
+    background: white; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: center; gap: 0; padding: 0;
+  }
+  .wf-step {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 22px; font-size: .78rem; color: var(--gray);
+    border-bottom: 3px solid transparent;
+  }
+  .wf-step.done { color: var(--green); }
+  .wf-step.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
+  .wf-arrow { color: var(--border); font-size: .9rem; padding: 10px 0; }
+
+  /* ── Main layout ── */
+  main { max-width: 1100px; margin: 28px auto; padding: 0 20px; display: grid; grid-template-columns: 260px 1fr; gap: 20px; }
+
+  /* ── Sidebar ── */
+  .sidebar { display: flex; flex-direction: column; gap: 16px; }
+  .card { background: white; border-radius: 10px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .card h3 { font-size: .85rem; font-weight: 700; color: var(--navy); margin-bottom: 12px; text-transform: uppercase; letter-spacing: .5px; }
+
+  .domain-filter label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: .82rem; padding: 6px 8px; border-radius: 6px;
+    cursor: pointer; transition: background .15s; margin-bottom: 4px;
+  }
+  .domain-filter label:hover { background: var(--light); }
+  .domain-filter input[type=checkbox] { accent-color: var(--blue); width: 15px; height: 15px; }
+  .domain-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    font-size: .72rem; font-weight: 700; color: white; flex-shrink: 0;
+  }
+  .d-A { background: #3949AB; } .d-B { background: #00695C; }
+  .d-C { background: #F57F17; } .d-D { background: #7c3aed; } .d-E { background: #be185d; }
+
+  .reg-filter label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: .82rem; padding: 5px 8px; border-radius: 6px;
+    cursor: pointer; transition: background .15s; margin-bottom: 4px;
+  }
+  .reg-filter label:hover { background: var(--light); }
+  .reg-filter input[type=checkbox] { accent-color: var(--blue); width: 15px; height: 15px; }
+
+  .example-queries button {
+    display: block; width: 100%; text-align: left;
+    background: var(--light); border: 1px solid var(--border);
+    border-radius: 6px; padding: 8px 10px; font-size: .78rem;
+    color: var(--navy); cursor: pointer; margin-bottom: 6px;
+    transition: all .15s; line-height: 1.3;
+  }
+  .example-queries button:hover { background: #C5CAE9; border-color: var(--blue); }
+
+  /* ── Search area ── */
+  .search-area { display: flex; flex-direction: column; gap: 16px; }
+
+  .search-box {
+    background: white; border-radius: 10px; padding: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  }
+  .search-box h2 { font-size: 1.1rem; color: var(--navy); margin-bottom: 4px; }
+  .search-box p { font-size: .82rem; color: var(--gray); margin-bottom: 14px; }
+
+  .input-row { display: flex; gap: 10px; }
+  #queryInput {
+    flex: 1; padding: 12px 16px; border: 2px solid var(--border);
+    border-radius: 8px; font-size: .95rem; transition: border .2s;
+    outline: none;
+  }
+  #queryInput:focus { border-color: var(--blue); }
+  #searchBtn {
+    padding: 12px 24px; background: var(--green); color: white;
+    border: none; border-radius: 8px; font-size: .9rem; font-weight: 600;
+    cursor: pointer; transition: background .2s; white-space: nowrap;
+  }
+  #searchBtn:hover { background: var(--navy); }
+  #clearBtn {
+    padding: 12px 16px; background: white; color: var(--gray);
+    border: 1px solid var(--border); border-radius: 8px; font-size: .85rem;
+    cursor: pointer; transition: all .2s;
+  }
+  #clearBtn:hover { border-color: var(--gray); color: var(--navy); }
+
+  /* ── Results ── */
+  #resultsHeader {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: .83rem; color: var(--gray); padding: 4px 2px;
+  }
+  #resultsHeader strong { color: var(--navy); }
+
+  .result-card {
+    background: white; border-radius: 10px; padding: 16px 18px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-bottom: 10px;
+    border-left: 4px solid transparent; transition: box-shadow .15s;
+    animation: fadeIn .25s ease;
+  }
+  .result-card:hover { box-shadow: 0 3px 10px rgba(0,0,0,.12); }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+
+  .result-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .result-id-name { display: flex; align-items: center; gap: 10px; }
+  .evidence-id {
+    font-size: .78rem; font-weight: 700; color: white;
+    padding: 3px 8px; border-radius: 5px; white-space: nowrap;
+  }
+  .result-name { font-size: .95rem; font-weight: 600; color: var(--navy); }
+  .relevance-bar { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .relevance-pct { font-size: .78rem; font-weight: 700; color: var(--blue); min-width: 36px; text-align: right; }
+  .bar-bg { width: 80px; height: 6px; background: #e5e7eb; border-radius: 3px; }
+  .bar-fill { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--blue), #7986CB); }
+
+  .result-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .reg-tag {
+    font-size: .72rem; padding: 3px 8px; border-radius: 12px;
+    font-weight: 600; white-space: nowrap;
+  }
+  .tag-gdpr  { background: #dbeafe; color: #1e40af; }
+  .tag-nis2  { background: #d1fae5; color: #065f46; }
+  .tag-dora  { background: #fef3c7; color: #92400e; }
+  .tag-ens   { background: #ede9fe; color: #5b21b6; }
+  .tag-iso   { background: #f3f4f6; color: #374151; }
+
+  .result-desc { font-size: .82rem; color: #374151; line-height: 1.5; }
+  .result-domain-row { margin-top: 8px; font-size: .78rem; color: var(--gray); display: flex; align-items: center; gap: 6px; }
+
+  /* ── Stat chips ── */
+  .stats-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .stat-chip {
+    background: white; border-radius: 8px; padding: 12px 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08); flex: 1; min-width: 100px; text-align: center;
+  }
+  .stat-num { font-size: 1.5rem; font-weight: 700; color: var(--navy); }
+  .stat-lbl { font-size: .72rem; color: var(--gray); margin-top: 2px; }
+
+  /* ── Empty / loading states ── */
+  .empty-state {
+    text-align: center; padding: 48px 20px; color: var(--gray);
+    background: white; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  }
+  .empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .empty-state p { font-size: .88rem; line-height: 1.5; }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center; padding: 18px; font-size: .75rem;
+    color: var(--gray); border-top: 1px solid var(--border); margin-top: 32px;
+    background: white;
+  }
+  footer strong { color: var(--navy); }
+</style>
+</head>
+<body>
+
+<div style="height:5px;background:#00695C;width:100%;position:fixed;top:0;left:0;z-index:999;"></div>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="40" height="40" rx="8" fill="rgba(255,255,255,0.15)"/>
+      <path d="M20 6L8 12v10c0 7.7 5.1 14.9 12 17 6.9-2.1 12-9.3 12-17V12L20 6z" fill="rgba(255,255,255,0.9)" stroke="white" stroke-width="1"/>
+      <text x="20" y="25" text-anchor="middle" font-size="11" fill="#1A237E" font-weight="800" font-family="Segoe UI">AI</text>
+    </svg>
+    <div>
+      <h1>MDVC Compliance Intelligence</h1>
+      <p>Semantic search across the MDVC Evidence Taxonomy &#8212; 82 types &middot; 5 domains &middot; GDPR &middot; NIS2 &middot; DORA &middot; ENS</p>
+    </div>
+  </div>
+  <nav>
+    <a href="platform-screens.html">Evidence Intake</a>
+    <a href="platform-screens.html">Dashboard</a>
+    <a href="platform-screens.html">Board Report</a>
+    <a href="index.html" style="background:rgba(255,255,255,0.15);padding:6px 14px;border-radius:6px;">&#8592; Hub</a>
+  </nav>
+</header>
+
+<div class="workflow">
+  <div class="wf-step done">Regulatory Profile</div>
+  <div class="wf-arrow">&#8250;</div>
+  <div class="wf-step done">Evidence Intake</div>
+  <div class="wf-arrow">&#8250;</div>
+  <div class="wf-step done">MDVC Scoring</div>
+  <div class="wf-arrow">&#8250;</div>
+  <div class="wf-step done">Board Report</div>
+  <div class="wf-arrow">&#8250;</div>
+  <div class="wf-step active">Taxonomy Search</div>
+</div>
+
+<main>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="card">
+      <h3>Filter by Domain</h3>
+      <div class="domain-filter" id="domainFilter">
+        <label><input type="checkbox" value="A" checked> <span class="domain-badge d-A">A</span> A &#8212; Governance &amp; Policy <small style="color:var(--gray)">(18)</small></label>
+        <label><input type="checkbox" value="B" checked> <span class="domain-badge d-B">B</span> B &#8212; Risk Management &amp; Prevention <small style="color:var(--gray)">(22)</small></label>
+        <label><input type="checkbox" value="C" checked> <span class="domain-badge d-C">C</span> C &#8212; Incident Preparedness &amp; Response <small style="color:var(--gray)">(17)</small></label>
+        <label><input type="checkbox" value="D" checked> <span class="domain-badge d-D">D</span> D &#8212; Documentation &amp; Evidentiary <small style="color:var(--gray)">(16)</small></label>
+        <label><input type="checkbox" value="E" checked> <span class="domain-badge d-E">E</span> E &#8212; Review &amp; Improvement <small style="color:var(--gray)">(9)</small></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Filter by Regulation</h3>
+      <div class="reg-filter" id="regFilter">
+        <label><input type="checkbox" value="GDPR" checked> &#127466;&#127482; GDPR 2016/679</label>
+        <label><input type="checkbox" value="NIS2" checked> &#128274; NIS2 2022/2555</label>
+        <label><input type="checkbox" value="DORA" checked> &#127974; DORA 2022/2554</label>
+        <label><input type="checkbox" value="ENS"  checked> &#127466;&#127480; ENS RD 311/2022</label>
+      </div>
+    </div>
+
+    <div class="card example-queries">
+      <h3>Example Queries</h3>
+      <button onclick="setQuery('&#191;Qu&#233; evidencias exige NIS2 Art. 20 para el &#243;rgano de direcci&#243;n?')">NIS2 Art. 20 &#8212; management body governance</button>
+      <button onclick="setQuery('Evidencias para demostrar accountability GDPR Art. 5.2')">GDPR accountability Art. 5.2</button>
+      <button onclick="setQuery('DORA gesti&#243;n de riesgos ICT terceros proveedores')">DORA ICT third-party risk management</button>
+      <button onclick="setQuery('Notificaci&#243;n de incidentes NIS2 Art. 23 GDPR Art. 33')">Incident notification NIS2 Art.23 GDPR Art.33</button>
+      <button onclick="setQuery('Cifrado encryption controles t&#233;cnicos')">Encryption controls &#8212; technical measures</button>
+      <button onclick="setQuery('Business continuity recovery disaster')">Business continuity recovery DORA</button>
+      <button onclick="setQuery('ENS categorizaci&#243;n seguridad sector p&#250;blico')">ENS public sector security categorisation</button>
+      <button onclick="setQuery('Formaci&#243;n directivos ciberseguridad board training')">Board cybersecurity training</button>
+    </div>
+
+    <div class="card">
+      <h3>Taxonomy Statistics</h3>
+      <div style="font-size:.78rem; color:var(--gray); line-height:1.8;">
+        <div>Total evidence types: <strong style="color:var(--navy)">82</strong></div>
+        <div>Functional domains: <strong style="color:var(--navy)">5</strong></div>
+        <div>Regulations covered: <strong style="color:var(--navy)">4</strong></div>
+        <div>Articles referenced: <strong style="color:var(--navy)">35+</strong></div>
+        <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border); font-size:.72rem;">
+          <em>Source: MDVC Evidence Taxonomy v1.0 &#8212; TFG Business &amp; Technology UCJC 2025-26</em>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- SEARCH + RESULTS -->
+  <div class="search-area">
+
+    <div class="search-box">
+      <h2>MDVC Compliance Intelligence</h2>
+      <p>Enter a query in natural language, a regulatory reference (e.g. &#8216;NIS2 Art. 21&#8217;) or a compliance concept. The engine retrieves the most relevant MDVC evidence types with exact normative justification &#8212; <strong>no API, no cost</strong>.</p>
+      <div class="input-row">
+        <input type="text" id="queryInput" placeholder="E.g.: What evidence does NIS2 Art. 20 require for board governance?" onkeydown="if(event.key==='Enter') runSearch()">
+        <button id="searchBtn" onclick="runSearch()">Search</button>
+        <button id="clearBtn" onclick="clearSearch()">Clear</button>
+      </div>
+    </div>
+
+    <div id="resultsHeader" style="display:none"></div>
+    <div id="resultsContainer">
+      <div class="empty-state">
+        <div class="icon" style="color:var(--blue)">&#9673;</div>
+        <p><strong>MDVC Compliance Intelligence</strong><br><br>
+        Type a query above or select an example from the sidebar.<br><br>
+        The engine analyses the <strong>82 evidence types</strong> of the MDVC Taxonomy and returns the most relevant ones for your query, with the exact normative reference (article from GDPR, NIS2, DORA or ENS) that justifies each result.<br><br>
+        <em>How to validate correctness? Check the returned articles against the text of the corresponding regulation.</em></p>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <strong>MDVC Platform &#8212; AI-Native Compliance Infrastructure</strong> &middot; TFG Business &amp; Technology &middot; Universidad Camilo Jos&#233; Cela &middot; Alberto Mart&#237;n Franco &middot; 2025-26<br>
+  <em>Academic prototype &middot; MDVC Evidence Taxonomy v1.0 &middot; Semantic search &#8212; no API &middot; Budget: &euro;0</em>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// MDVC EVIDENCE TAXONOMY — Base de conocimiento completa (82 tipos)
+// ═══════════════════════════════════════════════════════════════
+const EVIDENCE_DB = [
+// ── DOMINIO A: Gobernanza y Política (18) ──────────────────────────────────
+{id:'A-01',domain:'A',name:'Information Security Policy',
+ regs:['GDPR Art. 5.2','NIS2 Art. 21(1)'],
+ desc:'Master security policy document approved by management, covering scope, objectives and information governance principles.',
+ kw:['política','policy','seguridad','security','información','information','governance','gobernanza','documento','master','aprobado','dirección']},
+{id:'A-02',domain:'A',name:'ISMS Scope Document',
+ regs:['NIS2 Art. 21','ISO 27001 §4.3'],
+ desc:'Formal definition of the Information Security Management System scope, including assets, processes and organisational boundaries.',
+ kw:['sgsi','isms','alcance','scope','gestión','management','sistema','system','iso 27001','certificación']},
+{id:'A-03',domain:'A',name:'Risk Assessment Methodology',
+ regs:['GDPR Art. 32','NIS2 Art. 21(2)(a)','DORA Art. 6'],
+ desc:'Documented methodology for identifying, evaluating and treating cybersecurity risks, including risk acceptance criteria.',
+ kw:['riesgo','risk','evaluación','assessment','metodología','methodology','identificación','tratamiento','treatment','amenaza','threat']},
+{id:'A-04',domain:'A',name:'Risk Treatment Plan',
+ regs:['NIS2 Art. 21(2)(a)','DORA Art. 7'],
+ desc:'Action plan to mitigate identified risks, with owners, deadlines and controls assigned to each risk.',
+ kw:['plan','tratamiento','treatment','mitigación','mitigation','control','acción','action','riesgo','risk','plazo']},
+{id:'A-05',domain:'A',name:'Asset Inventory',
+ regs:['NIS2 Art. 21(2)(i)','DORA Art. 8'],
+ desc:'Updated register of all relevant information and ICT assets, including critical systems, data and dependencies.',
+ kw:['inventario','inventory','activos','assets','sistemas','systems','críticos','critical','registro','register','tic','ict']},
+{id:'A-06',domain:'A',name:'Record of Processing Activities',
+ regs:['GDPR Art. 30'],
+ desc:'Complete record of all personal data processing activities (Art. 30 GDPR), updated and available to the supervisory authority.',
+ kw:['registro','record','tratamiento','processing','datos personales','personal data','art. 30','rgpd','gdpr','actividades']},
+{id:'A-07',domain:'A',name:'Data Protection Policy',
+ regs:['GDPR Art. 5','GDPR Art. 24'],
+ desc:'Internal personal data protection policy implementing GDPR principles (lawfulness, minimisation, accuracy, integrity and confidentiality).',
+ kw:['protección de datos','data protection','privacidad','privacy','gdpr','rgpd','principios','principles','minimización','licitud']},
+{id:'A-08',domain:'A',name:'Acceptable Use Policy',
+ regs:['NIS2 Art. 21','DORA Art. 13'],
+ desc:'Policy defining acceptable use of ICT systems, devices and data by employees and contractors.',
+ kw:['uso aceptable','acceptable use','empleados','employees','dispositivos','devices','tic','concienciación','awareness']},
+{id:'A-09',domain:'A',name:'Access Control Policy',
+ regs:['GDPR Art. 32','NIS2 Art. 21(2)(i)','DORA Art. 9'],
+ desc:'Policy defining least-privilege, separation of duties and access lifecycle management for systems and information.',
+ kw:['acceso','access','control','mínimo privilegio','least privilege','identidad','identity','gestión','management','autorización','authorization']},
+{id:'A-10',domain:'A',name:'Change Management Policy',
+ regs:['DORA Art. 9','NIS2 Art. 21'],
+ desc:'Formal procedure to approve, implement and document changes to ICT systems, including pre-deployment security reviews.',
+ kw:['cambios','change','gestión','management','aprobación','approval','despliegue','deployment','configuración','configuration']},
+{id:'A-11',domain:'A',name:'Business Continuity Plan (BCP)',
+ regs:['NIS2 Art. 21(2)(c)','DORA Art. 11'],
+ desc:'Documented plan to maintain or restore critical operations during a disruption, with recovery time and point objectives (RTO/RPO).',
+ kw:['continuidad','continuity','negocio','business','rto','rpo','recuperación','recovery','plan','estrategia']},
+{id:'A-12',domain:'A',name:'Disaster Recovery Plan (DRP)',
+ regs:['NIS2 Art. 21(2)(b)','DORA Art. 17'],
+ desc:'Technical plan to restore ICT systems after a major incident, including backups, recovery procedures and testing.',
+ kw:['respuesta','response','incidentes','incidents','escalado','escalation','clasificación','classification','notificación','notification']},
+{id:'A-13',domain:'A',name:'Internal Audit Programme',
+ regs:['GDPR Art. 32(1)(a)','NIS2 Art. 21(2)(h)'],
+ desc:'Annual schedule of internal audits of ISMS controls, with findings, corrective actions and management sign-off.',
+ kw:['criptografía','cryptography','cifrado','encryption','claves','keys','algoritmos','algorithms','tls','aes']},
+{id:'A-14',domain:'A',name:'Security Awareness Training Programme',
+ regs:['NIS2 Art. 21','GDPR Art. 32'],
+ desc:'Annual cybersecurity training programme for all staff, including phishing simulations, records of completion and management training.',
+ kw:['remoto','remote','teletrabajo','telework','vpn','dispositivos','devices','movilidad','mobility']},
+{id:'A-15',domain:'A',name:'Third-Party Security Policy',
+ regs:['NIS2 Art. 21(2)(d)','DORA Art. 28'],
+ desc:'Policy governing security requirements for suppliers and third parties with access to systems or data, including contract clauses.',
+ kw:['proveedores','suppliers','terceros','third party','cadena','supply chain','requisitos','requirements','contrato','contract']},
+{id:'A-16',domain:'A',name:'Cryptography Policy',
+ regs:['GDPR Art. 5(1)(e)','GDPR Art. 17'],
+ desc:'Policy defining standards for encryption algorithms, key management and approved uses of cryptography in the organisation.',
+ kw:['retención','retention','supresión','deletion','erasure','plazo','period','datos','data','gdpr','art. 17']},
+{id:'A-17',domain:'A',name:'Physical and Environmental Security Policy',
+ regs:['NIS2 Art. 21(2)(i)','DORA Art. 13'],
+ desc:'Policy governing physical access to secure areas, environmental controls and equipment protection.',
+ kw:['recursos humanos','human resources','empleados','employees','onboarding','offboarding','confidencialidad','nda','formación','training']},
+{id:'A-18',domain:'A',name:'Incident Management Policy',
+ regs:['NIS2 Art. 21','ENS Anexo II'],
+ desc:'Policy defining roles, responsibilities and procedures for detecting, reporting and responding to security incidents.',
+ kw:['revisión','review','anual','annual','auditoría','audit','ens','dirección','dirección','aprobación']},
+
+// ── DOMINIO B: Controles Técnicos (22) ─────────────────────────────────────
+{id:'B-01',domain:'B',name:'Vulnerability Assessment Report',
+ regs:['NIS2 Art. 21(2)(e)','DORA Art. 25'],
+ desc:'Periodic technical analysis of vulnerabilities in systems and networks, with severity classification and remediation tracking.',
+ kw:['vulnerabilidades','vulnerabilities','escaneo','scan','pentest','análisis','analysis','remediación','remediation','cve']},
+{id:'B-02',domain:'B',name:'Penetration Testing Report',
+ regs:['NIS2 Art. 21(2)(e)','DORA Art. 26'],
+ desc:'Results of authorised ethical hacking exercise, with findings, exploitation evidence and remediation recommendations.',
+ kw:['penetración','penetration','pentest','tlpt','red team','hallazgos','findings','dora art. 26','pruebas','testing']},
+{id:'B-03',domain:'B',name:'Network Security Architecture',
+ regs:['NIS2 Art. 21(2)(e)','DORA Art. 9'],
+ desc:'Documentation of the network segmentation model, firewall rules, DMZ design and internal/external perimeter controls.',
+ kw:['parches','patches','patch management','actualización','update','remediación','remediation','sistemas','systems','cobertura']},
+{id:'B-04',domain:'B',name:'Multi-Factor Authentication (MFA) Implementation',
+ regs:['NIS2 Art. 21(2)(h)','DORA Art. 9'],
+ desc:'Evidence that MFA is enforced for privileged access and remote connections, with configuration records.',
+ kw:['cortafuegos','firewall','perímetro','perimeter','reglas','rules','configuración','configuration','red','network']},
+{id:'B-05',domain:'B',name:'Patch Management Records',
+ regs:['NIS2 Art. 21(2)(h)','DORA Art. 9'],
+ desc:'Records demonstrating that software vulnerabilities are identified and patched within defined SLAs, including critical patches.',
+ kw:['segmentación','segmentation','red','network','vlan','dmz','zonas','zones','tráfico','traffic']},
+{id:'B-06',domain:'B',name:'Anti-Malware and EDR Deployment Evidence',
+ regs:['NIS2 Art. 21(2)(e)','DORA Art. 9'],
+ desc:'Evidence of endpoint protection deployment, covering management console, coverage metrics and recent threat response logs.',
+ kw:['endpoint','edr','epp','antivirus','protección','protection','dispositivos','devices','cobertura','coverage']},
+{id:'B-07',domain:'B',name:'SIEM / Log Management Configuration',
+ regs:['NIS2 Art. 21(2)(i)','GDPR Art. 32','DORA Art. 9'],
+ desc:'Configuration and operational records of security event monitoring, log retention policy and alerting rules.',
+ kw:['mfa','autenticación','authentication','multifactor','doble factor','2fa','acceso','access','identidad','identity']},
+{id:'B-08',domain:'B',name:'Data Encryption Certificates',
+ regs:['GDPR Art. 32','NIS2 Art. 21(2)(i)','DORA Art. 9'],
+ desc:'Technical evidence that data at rest and in transit is encrypted using approved algorithms and key management procedures.',
+ kw:['revisión','review','accesos','access','recertificación','recertification','permisos','permissions','derechos','rights']},
+{id:'B-09',domain:'B',name:'Access Review Records',
+ regs:['NIS2 Art. 21(2)(i)','DORA Art. 9'],
+ desc:'Periodic review records confirming that user access rights are appropriate, with evidence of revocation of excess privileges.',
+ kw:['privilegiado','privileged','pam','administrador','administrator','root','superusuario','acceso','access','logs']},
+{id:'B-10',domain:'B',name:'Privileged Access Management (PAM)',
+ regs:['NIS2 Art. 21(2)(b)','DORA Art. 10'],
+ desc:'Evidence of privileged account controls: just-in-time access, session recording, credential vaulting.',
+ kw:['siem','logs','monitorización','monitoring','alertas','alerts','correlación','correlation','eventos','events','detección']},
+{id:'B-11',domain:'B',name:'Security Configuration Baselines',
+ regs:['GDPR Art. 32','NIS2 Art. 21(2)(h)'],
+ desc:'Hardening standards applied to servers, endpoints and network devices, with compliance verification results.',
+ kw:['dlp','pérdida de datos','data loss','prevención','prevention','clasificación','classification','fuga','leak']},
+{id:'B-12',domain:'B',name:'Cloud Security Configuration Evidence',
+ regs:['GDPR Art. 32(1)(a)','NIS2 Art. 21(2)(h)'],
+ desc:'Configuration assessment results for cloud environments (AWS/Azure/GCP), including CIS Benchmark compliance.',
+ kw:['cifrado','encryption','reposo','rest','almacenamiento','storage','base de datos','database','aes','claves','keys']},
+{id:'B-13',domain:'B',name:'Data Loss Prevention (DLP) Policy and Controls',
+ regs:['GDPR Art. 32(1)(a)','NIS2 Art. 21(2)(h)'],
+ desc:'Evidence of DLP controls preventing unauthorised transfer of sensitive data, with policy definitions and incident logs.',
+ kw:['cifrado','encryption','tránsito','transit','tls','https','comunicaciones','communications','certificados','certificates','ssl']},
+{id:'B-14',domain:'B',name:'Identity and Access Management (IAM) System',
+ regs:['NIS2 Art. 21(2)(c)','DORA Art. 12'],
+ desc:'Documentation of the IAM platform, provisioning workflows, role-based access control (RBAC) configuration.',
+ kw:['backup','copias de seguridad','respaldo','integridad','integrity','restauración','restore','frecuencia','frequency']},
+{id:'B-15',domain:'B',name:'Supplier Security Risk Assessment',
+ regs:['NIS2 Art. 21(2)(c)','DORA Art. 11','DORA Art. 12'],
+ desc:'Risk assessment of critical ICT suppliers, with security questionnaire responses and contract security clauses.',
+ kw:['rto','rpo','recuperación','recovery','disaster','desastre','pruebas','testing','objetivo','objective','tiempo']},
+{id:'B-16',domain:'B',name:'ICT Third-Party Register (DORA)',
+ regs:['NIS2 Art. 21','DORA Art. 9'],
+ desc:'Register of all ICT service providers with criticality classification, contractual clauses and exit strategies per DORA Art. 28.',
+ kw:['cloud','nube','cspm','seguridad','security','configuración','configuration','aws','azure','gcp','postura']},
+{id:'B-17',domain:'B',name:'TLPT (Threat-Led Penetration Testing) Evidence',
+ regs:['NIS2 Art. 21(2)(h)','DORA Art. 9'],
+ desc:'DORA Art. 26 — evidence of advanced red-team testing for significant financial entities, including test scope and regulatory notification.',
+ kw:['api','seguridad','security','owasp','autenticación','authentication','exposición','exposure','revisión','review']},
+{id:'B-18',domain:'B',name:'Security Operations Centre (SOC) Evidence',
+ regs:['NIS2 Art. 21(2)(e)','DORA Art. 30'],
+ desc:'Operational records of 24/7 security monitoring, incident detection metrics (MTTD/MTTR) and escalation procedures.',
+ kw:['sca','composición','composition','software','dependencias','dependencies','librería','library','cve','open source']},
+{id:'B-19',domain:'B',name:'Red Team / Purple Team Exercise Records',
+ regs:['NIS2 Art. 21(2)(e)','DORA Art. 9'],
+ desc:'Records of collaborative adversarial exercises, with attack scenarios, defence performance and corrective actions.',
+ kw:['sdlc','desarrollo','development','sast','dast','código','code','revisión','review','ci/cd','pipeline']},
+{id:'B-20',domain:'B',name:'Threat Intelligence Subscriptions',
+ regs:['NIS2 Art. 21','DORA Art. 6'],
+ desc:'Evidence of subscription to threat intelligence feeds with demonstrated integration into detection and response processes.',
+ kw:['arquitectura','architecture','threat modeling','diseño','design','revisión','review','seguridad','security','sistemas']},
+{id:'B-21',domain:'B',name:'Supply Chain Security Assessment',
+ regs:['NIS2 Art. 21(2)(b)','DORA Art. 10'],
+ desc:'Assessment of software supply chain risks, including SBOM (Software Bill of Materials) and third-party component analysis.',
+ kw:['tráfico','traffic','red','network','monitorización','monitoring','anomalías','anomalies','ndr','detección']},
+{id:'B-22',domain:'B',name:'DevSecOps Pipeline Evidence',
+ regs:['NIS2 Art. 21(2)(i)','DORA Art. 9'],
+ desc:'Evidence that security controls (SAST, DAST, dependency scanning) are integrated into the development pipeline.',
+ kw:['zero trust','confianza cero','microsegmentación','microsegmentation','identidad','identity','verificación','verification']},
+
+// ── DOMINIO C: Gestión de Incidentes (17) ──────────────────────────────────
+{id:'C-01',domain:'C',name:'Incident Response Plan (IRP)',
+ regs:['NIS2 Art. 21(2)(b)','DORA Art. 17'],
+ desc:'Documented procedure for detecting, containing, eradicating and recovering from security incidents, with roles and escalation paths.',
+ kw:['respuesta','response','incidentes','incidents','plan','roles','responsabilidades','procedures','activación','activation']},
+{id:'C-02',domain:'C',name:'Incident Notification Records (NIS2 Art. 23)',
+ regs:['NIS2 Art. 23','DORA Art. 19'],
+ desc:'Evidence of regulatory incident notifications: early warning (24h), incident notification (72h) and final report (1 month) per NIS2 Art. 23.',
+ kw:['detección','detection','reporte','reporting','procedimiento','procedure','escalado','escalation','clasificación','classification']},
+{id:'C-03',domain:'C',name:'Personal Data Breach Notification (GDPR Art. 33)',
+ regs:['NIS2 Art. 23','GDPR Art. 33'],
+ desc:'Records of data breach notifications to the supervisory authority within 72 hours per GDPR Art. 33, with impact assessment.',
+ kw:['registro','log','incidentes','incidents','seguridad','security','cronológico','chronological','resolución','resolution']},
+{id:'C-04',domain:'C',name:'DORA Incident Classification Evidence',
+ regs:['GDPR Art. 33','GDPR Art. 34'],
+ desc:'Evidence of ICT incident classification per DORA Art. 18, with severity criteria and regulatory reporting thresholds.',
+ kw:['brecha','breach','notificación','notification','gdpr','art. 33','art. 34','72 horas','interesados','aepd','autoridad de control']},
+{id:'C-05',domain:'C',name:'Tabletop Exercise Records',
+ regs:['NIS2 Art. 23(3)','DORA Art. 18'],
+ desc:'Records of simulated incident response exercises, with scenario, participants, findings and improvement actions.',
+ kw:['clasificación','classification','significativo','significant','umbral','threshold','criterios','criteria','nis2','dora']},
+{id:'C-06',domain:'C',name:'Forensic Evidence Collection Procedures',
+ regs:['NIS2 Art. 23(1)(a)','DORA Art. 19(4)(a)'],
+ desc:'Documented procedures for preserving digital evidence during an incident, maintaining chain of custody.',
+ kw:['notificación temprana','early warning','24 horas','autoridad','authority','ncsc','csirt','nis2','dora','plazo']},
+{id:'C-07',domain:'C',name:'Incident Post-Mortem Reports',
+ regs:['NIS2 Art. 23(1)(b)','DORA Art. 19'],
+ desc:'Post-incident analysis reports identifying root cause, lessons learned and preventive actions implemented.',
+ kw:['informe','report','significativo','significant','autoridades','authorities','nca','csirt','impacto','impact']},
+{id:'C-08',domain:'C',name:'Crisis Communication Plan',
+ regs:['NIS2 Art. 23(1)(c)','DORA Art. 19(7)'],
+ desc:'Plan for communicating security incidents to employees, clients, regulators and media, with spokesperson designations.',
+ kw:['informe final','final report','causa raíz','root cause','cronología','timeline','impacto','impact','correctoras','corrective']},
+{id:'C-09',domain:'C',name:'CSIRT / Security Incident Team Charter',
+ regs:['NIS2 Art. 23','DORA Art. 19'],
+ desc:'Formal mandate of the Computer Security Incident Response Team, with roles, responsibilities and activation criteria.',
+ kw:['post-incidente','post-incident','lecciones','lessons','análisis','analysis','forense','forensic','mejoras','improvements']},
+{id:'C-10',domain:'C',name:'Ransomware Recovery Playbook',
+ regs:['NIS2 Art. 21(2)(b)','DORA Art. 14'],
+ desc:'Specific playbook for responding to ransomware attacks, including isolation procedures, backup recovery and communication.',
+ kw:['crisis','comunicación','communication','externa','external','interna','internal','aprobación','approval','stakeholders']},
+{id:'C-11',domain:'C',name:'BCP Test Records',
+ regs:['NIS2 Art. 21(2)(c)','DORA Art. 11'],
+ desc:'Records of business continuity tests (tabletop, simulation, full recovery), with results and improvement actions.',
+ kw:['continuidad','continuity','activación','activation','negocio','business','bcp','bcm','pasos','steps']},
+{id:'C-12',domain:'C',name:'DRP Test Records',
+ regs:['NIS2 Art. 21(2)(c)','DORA Art. 11','DORA Art. 12'],
+ desc:'Results of disaster recovery tests with actual RTO/RPO achieved vs. objectives, and gap remediation plans.',
+ kw:['recuperación','recovery','desastre','disaster','drp','simulacro','drill','prueba','test','rto','rpo']},
+{id:'C-13',domain:'C',name:'Data Subject Rights Request Register',
+ regs:['NIS2 Art. 21(2)(g)','DORA Art. 13'],
+ desc:'Register of data subject requests (access, erasure, portability) with response times and outcomes per GDPR Art. 12-22.',
+ kw:['inteligencia','intelligence','amenazas','threats','ioc','feed','threat intel','cti','correlación']},
+{id:'C-14',domain:'C',name:'Security Incident Register',
+ regs:['NIS2 Art. 21(2)(b)','DORA Art. 10'],
+ desc:'Chronological log of all security incidents with classification, impact, response actions and closure status.',
+ kw:['soc','centro de operaciones','operations center','runbook','procedimientos','procedures','sla','métricas','metrics']},
+{id:'C-15',domain:'C',name:'Major ICT Incident Report (DORA)',
+ regs:['NIS2 Art. 23','DORA Art. 19'],
+ desc:'DORA Art. 19 — major ICT incident reports submitted to financial sector regulators, with classification justification.',
+ kw:['forense','forensic','digital','análisis','analysis','cadena de custodia','chain of custody','compromiso','compromise']},
+{id:'C-16',domain:'C',name:'Cyber Insurance Policy',
+ regs:['NIS2 Art. 21','DORA Art. 19'],
+ desc:'Evidence of cyber insurance coverage, with policy terms, coverage limits and claim procedures.',
+ kw:['lecciones','lessons','aprendidas','learned','mejora','improvement','seguimiento','tracking','acción','action']},
+{id:'C-17',domain:'C',name:'Operational Resilience Testing (DORA Art. 25)',
+ regs:['GDPR Art. 34','NIS2 Art. 23(2)'],
+ desc:'Evidence of advanced scenario-based testing of operational resilience under DORA, including ICT concentration risk scenarios.',
+ kw:['afectados','affected','comunicación','communication','interesados','data subjects','notificación','notification','gdpr art. 34']},
+
+// ── DOMINIO D: Terceros y Cadena de Suministro (16) ────────────────────────
+{id:'D-01',domain:'D',name:'Data Protection Impact Assessment (DPIA)',
+ regs:['NIS2 Art. 21(2)(d)','DORA Art. 28'],
+ desc:'GDPR Art. 35 — documented assessment of high-risk processing activities, with risk mitigation measures and DPO opinion.',
+ kw:['proveedores','suppliers','evaluación','assessment','riesgo','risk','terceros','third party','cadena','supply chain']},
+{id:'D-02',domain:'D',name:'Data Protection Officer (DPO) Appointment',
+ regs:['DORA Art. 28(2)','NIS2 Art. 21(2)(d)'],
+ desc:'Formal DPO appointment document per GDPR Art. 37, with role description, independence guarantees and contact publication.',
+ kw:['contratos','contracts','tic','ict','proveedores','providers','cláusulas','clauses','sla','auditoría','audit']},
+{id:'D-03',domain:'D',name:'Privacy Notices (Art. 13/14 GDPR)',
+ regs:['DORA Art. 28','DORA Art. 31'],
+ desc:'Transparency notices provided to data subjects at collection time, covering all required Art. 13/14 information elements.',
+ kw:['críticos','critical','proveedores','providers','tic','ict','dora','registro','register','supervisión','oversight']},
+{id:'D-04',domain:'D',name:'Consent Management Records',
+ regs:['NIS2 Art. 21(2)(d)','DORA Art. 28'],
+ desc:'Evidence of valid consent collection and withdrawal mechanisms, with consent audit trails per GDPR Art. 7.',
+ kw:['cuestionario','questionnaire','seguridad','security','proveedores','suppliers','scoring','valoración','mejora']},
+{id:'D-05',domain:'D',name:'Data Processor Agreements (DPA)',
+ regs:['DORA Art. 28(8)','NIS2 Art. 21(2)(d)'],
+ desc:'GDPR Art. 28 — signed data processing agreements with all processors, covering mandatory contractual clauses.',
+ kw:['auditoría','audit','terceros','third party','soc 2','iso 27001','proveedores','suppliers','resultados','results']},
+{id:'D-06',domain:'D',name:'International Data Transfer Records',
+ regs:['GDPR Art. 28'],
+ desc:'Documentation of safeguards for international transfers (SCCs, BCRs, adequacy decisions) per GDPR Chapter V.',
+ kw:['dpa','acuerdo','agreement','tratamiento','processing','encargado','processor','gdpr art. 28','datos personales','personal data']},
+{id:'D-07',domain:'D',name:'Compliance Audit Report',
+ regs:['GDPR Art. 28(2)'],
+ desc:'Findings and recommendations from an internal or external compliance audit against applicable regulations.',
+ kw:['subencargado','sub-processor','tratamiento','processing','registro','register','autorización','authorization','gdpr']},
+{id:'D-08',domain:'D',name:'Security Certification Evidence (ISO 27001 / ENS)',
+ regs:['NIS2 Art. 21(2)(d)','DORA Art. 28'],
+ desc:'Certificates, audit reports or accreditation evidence from recognised security frameworks (ISO 27001, ENS, SOC 2).',
+ kw:['cadena de suministro','supply chain','riesgo','risk','dependencias','dependencies','ataque','attack','terceros','third party']},
+{id:'D-09',domain:'D',name:'Regulatory Correspondence File',
+ regs:['DORA Art. 28(5)(g)'],
+ desc:'Archive of communications with supervisory authorities (AEPD, CNMC, Banco de España, CCN-CERT) including inspections and enquiries.',
+ kw:['salida','exit','estrategia','strategy','sustitución','replacement','transición','transition','dora','proveedor','provider']},
+{id:'D-10',domain:'D',name:'Board Resolution on Cybersecurity',
+ regs:['DORA Art. 29'],
+ desc:'Board or senior management resolution approving the cybersecurity strategy, budget and risk appetite, with minutes.',
+ kw:['concentración','concentration','riesgo','risk','dependencia','dependency','diversificación','diversification','dora art. 29']},
+{id:'D-11',domain:'D',name:'Security KPI Dashboard',
+ regs:['DORA Art. 28(4)(h)','NIS2 Art. 21(2)(d)'],
+ desc:'Regular reporting on security metrics (patch coverage, MFA adoption, open vulnerabilities, incident KPIs) to management.',
+ kw:['notificación','notification','incidentes','incidents','terceros','third party','proveedores','suppliers','procedimiento','procedure']},
+{id:'D-12',domain:'D',name:'Legal and Regulatory Compliance Register',
+ regs:['DORA Art. 28','NIS2 Art. 21(2)(d)'],
+ desc:'Comprehensive register of applicable legal, regulatory and contractual obligations with compliance status.',
+ kw:['outsourcing','externalización','riesgo','risk','evaluación','assessment','funciones críticas','critical functions','impacto']},
+{id:'D-13',domain:'D',name:'ENS Conformity Certification',
+ regs:['DORA Art. 28(5)','NIS2 Art. 21(2)(d)'],
+ desc:'ENS RD 311/2022 — certification or compliance declaration for public sector entities, with accreditation body evidence.',
+ kw:['sla','cumplimiento','compliance','seguimiento','tracking','disponibilidad','availability','proveedores','suppliers']},
+{id:'D-14',domain:'D',name:'ICT Risk Framework Documentation (DORA)',
+ regs:['NIS2 Art. 21(2)(d)','DORA Art. 28(3)(e)'],
+ desc:'DORA Art. 6 — documented ICT risk management framework with governance structure, risk appetite and control catalogue.',
+ kw:['certificaciones','certifications','iso 27001','soc 2','ens','proveedor','supplier','vigencia','validity','renovación']},
+{id:'D-15',domain:'D',name:'Operational Continuity Policy (DORA)',
+ regs:['DORA Art. 28(8)','NIS2 Art. 21(2)(d)'],
+ desc:'DORA Art. 11 — ICT business continuity policy with recovery scenarios, communication procedures and annual testing.',
+ kw:['revisión anual','annual review','proveedores','suppliers','panel','actualización','update','acciones','actions']},
+{id:'D-16',domain:'D',name:'Sub-processor Register (DORA / GDPR)',
+ regs:['DORA Art. 6(8)','NIS2 Art. 21'],
+ desc:'Consolidated register of all sub-processors and ICT sub-contractors, with contractual flow-down of security obligations.',
+ kw:['dependencias','dependencies','funciones críticas','critical functions','mapeo','mapping','impacto','impact','sistemas','systems']},
+
+// ── DOMINIO E: Gobierno Board/Dirección (9) ─────────────────────────────────
+{id:'E-01',domain:'E',name:'Management Review Minutes',
+ regs:['NIS2 Art. 20','DORA Art. 5'],
+ desc:'Minutes of periodic management review meetings on ISMS performance, with decisions on resources and improvements.',
+ kw:['actas','minutes','reuniones','meetings','board','órgano','consejo','dirección','management','decisiones','ciberseguridad']},
+{id:'E-02',domain:'E',name:'Corrective Action Records',
+ regs:['NIS2 Art. 20(2)','DORA Art. 5'],
+ desc:'Documented corrective actions arising from audit findings, incidents or non-conformities, with root cause and verification.',
+ kw:['formación','training','board','dirección','directivos','executives','ciberseguridad','cybersecurity','concienciación','awareness']},
+{id:'E-03',domain:'E',name:'Security Maturity Assessment',
+ regs:['NIS2 Art. 20','DORA Art. 5'],
+ desc:"Periodic assessment of the organisation's cybersecurity maturity (CMM, C2M2 or equivalent), with improvement roadmap.",
+ kw:['ciso','responsable','officer','nombramiento','appointment','seguridad','security','funciones','role','dirección']},
+{id:'E-04',domain:'E',name:'Lessons Learned Register',
+ regs:['NIS2 Art. 20','DORA Art. 5'],
+ desc:'Repository of lessons learned from incidents, exercises and audits, with actions taken and knowledge transferred.',
+ kw:['aprobación','approval','marco','framework','gobernanza','governance','ciberseguridad','cybersecurity','órgano','board']},
+{id:'E-05',domain:'E',name:'Supplier Performance Review Records',
+ regs:['NIS2 Art. 20','DORA Art. 5(2)'],
+ desc:'Periodic review of critical ICT supplier performance against SLAs and security requirements, with escalation records.',
+ kw:['informe','report','riesgo','risk','anual','annual','board','dirección','kri','indicadores','estado']},
+{id:'E-06',domain:'E',name:'Regulatory Change Monitoring Record',
+ regs:['NIS2 Art. 20','DORA Art. 5'],
+ desc:'Evidence of a process to monitor and assess the impact of regulatory changes on the compliance programme.',
+ kw:['presupuesto','budget','asignación','allocation','ciberseguridad','cybersecurity','inversión','investment','dirección','board']},
+{id:'E-07',domain:'E',name:'Continuous Improvement Plan',
+ regs:['NIS2 Art. 20','DORA Art. 5','DORA Art. 17'],
+ desc:'Documented plan for continuous improvement of the ISMS and compliance programme, with owners, timelines and KPIs.',
+ kw:['respuesta','response','incidentes','incidents','aprobación','approval','board','dirección','plan','formal']},
+{id:'E-08',domain:'E',name:'Board Cybersecurity Training Records',
+ regs:['NIS2 Art. 20','GDPR Art. 5.2'],
+ desc:'NIS2 Art. 20 — evidence that management body members have received cybersecurity training, with attendance and content records.',
+ kw:['cumplimiento','compliance','informe','report','normativo','regulatory','board','dirección','brechas','gaps','estado']},
+{id:'E-09',domain:'E',name:'Annual Security Report to Board',
+ regs:['NIS2 Art. 20','DORA Art. 5','ENS'],
+ desc:'Annual executive summary of the cybersecurity programme performance, risks and investments presented to the Board.',
+ kw:['estrategia','strategy','ciberseguridad','cybersecurity','objetivos','objectives','hoja de ruta','roadmap','board','largo plazo']}
+];
+
+// ═══════════════════════════════════════════════════════════════
+// MOTOR DE BÚSQUEDA — TF-IDF ligero + expansión de términos
+// ═══════════════════════════════════════════════════════════════
+
+const TERM_EXPANSIONS = {
+  'nis2': ['nis2','2022/2555','nis 2','directiva seguridad redes','network information security'],
+  'gdpr': ['gdpr','rgpd','2016/679','reglamento protección datos','datos personales','personal data'],
+  'dora': ['dora','2022/2554','digital operational resilience','resiliencia operativa digital'],
+  'ens': ['ens','311/2022','esquema nacional seguridad','sector público','public sector'],
+  'art. 20': ['art. 20','órgano dirección','management body','board','gobernanza','directivos'],
+  'art. 21': ['art. 21','medidas seguridad','security measures','gestión riesgos','risk management'],
+  'art. 23': ['art. 23','notificación incidentes','incident notification','reporte','reporting','significativo'],
+  'art. 30': ['art. 30','registro actividades','record processing','tratamiento datos'],
+  'art. 33': ['art. 33','notificación brecha','breach notification','72 horas','autoridad control'],
+  'art. 5.2': ['art. 5.2','accountability','responsabilidad proactiva','principio responsabilidad'],
+  'board': ['board','órgano dirección','consejo administración','dirección','gobierno corporativo','directivos','executives'],
+  'terceros': ['terceros','third party','proveedores','suppliers','cadena suministro','supply chain','outsourcing'],
+  'incidente': ['incidente','incident','brecha','breach','ataque','cyberattack','notificación','notification'],
+  'cifrado': ['cifrado','encryption','criptografía','cryptography','tls','aes','claves','keys'],
+  'backup': ['backup','copias seguridad','recuperación','recovery','rto','rpo','continuidad'],
+  'formación': ['formación','training','concienciación','awareness','capacitación'],
+  'proveedor': ['proveedor','supplier','tercero','third party','dpa','contrato','contract']
+};
+
+function tokenize(text) {
+  return text.toLowerCase()
+    .replace(/[¿?¡!(),:;]/g,'')
+    .split(/\s+/)
+    .filter(t => t.length > 2);
+}
+
+function expandQuery(tokens) {
+  const expanded = new Set(tokens);
+  for (const token of tokens) {
+    for (const [key, vals] of Object.entries(TERM_EXPANSIONS)) {
+      if (key.includes(token) || token.includes(key.replace('.','').replace(' ',''))) {
+        vals.forEach(v => expanded.add(v.toLowerCase()));
+      }
+    }
+  }
+  return [...expanded];
+}
+
+function scoreEvidence(evidence, expandedTokens) {
+  let score = 0;
+  const nameLower = evidence.name.toLowerCase();
+  const descLower = evidence.desc.toLowerCase();
+  const kwLower = evidence.kw.join(' ').toLowerCase();
+  const regsLower = evidence.regs.join(' ').toLowerCase();
+
+  for (const token of expandedTokens) {
+    // Exact article match in regulations → highest weight (5)
+    if (regsLower.includes(token)) score += 5;
+    // Match in name → high weight (3)
+    if (nameLower.includes(token)) score += 3;
+    // Match in keywords → medium (2)
+    if (kwLower.includes(token)) score += 2;
+    // Match in description → low (1)
+    if (descLower.includes(token)) score += 1;
+  }
+  return score;
+}
+
+function search(query, activeDomains, activeRegs) {
+  if (!query.trim()) return [];
+  const tokens = tokenize(query);
+  const expanded = expandQuery(tokens);
+
+  let results = EVIDENCE_DB
+    .filter(e => activeDomains.includes(e.domain))
+    .filter(e => activeRegs.length === 0 || e.regs.some(r => activeRegs.some(ar => r.toUpperCase().includes(ar))))
+    .map(e => ({ ...e, score: scoreEvidence(e, expanded) }))
+    .filter(e => e.score > 0)
+    .sort((a, b) => b.score - a.score);
+
+  const maxScore = results[0]?.score || 1;
+  results = results.map(e => ({ ...e, pct: Math.round((e.score / maxScore) * 100) }));
+
+  return results.slice(0, 10);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// UI
+// ═══════════════════════════════════════════════════════════════
+
+const DOMAIN_INFO = {
+  A: { name: 'Gobernanza y Política', color: '#3949AB', bg: '#E8EAF6' },
+  B: { name: 'Controles Técnicos',    color: '#00695C', bg: '#d1fae5' },
+  C: { name: 'Gestión de Incidentes', color: '#F57F17', bg: '#fef3c7' },
+  D: { name: 'Terceros/Suministro',   color: '#7c3aed', bg: '#ede9fe' },
+  E: { name: 'Gobierno Board',        color: '#be185d', bg: '#fce7f3' }
+};
+
+function getRegTag(reg) {
+  if (reg.includes('GDPR') || reg.includes('RGPD')) return `<span class="reg-tag tag-gdpr">${reg}</span>`;
+  if (reg.includes('NIS2') || reg.includes('NIS 2')) return `<span class="reg-tag tag-nis2">${reg}</span>`;
+  if (reg.includes('DORA')) return `<span class="reg-tag tag-dora">${reg}</span>`;
+  if (reg.includes('ENS'))  return `<span class="reg-tag tag-ens">${reg}</span>`;
+  return `<span class="reg-tag" style="background:#f3f4f6;color:#374151">${reg}</span>`;
+}
+
+function getActiveDomains() {
+  return [...document.querySelectorAll('#domainFilter input:checked')].map(i => i.value);
+}
+function getActiveRegs() {
+  return [...document.querySelectorAll('#regFilter input:checked')].map(i => i.value);
+}
+
+function setQuery(text) {
+  document.getElementById('queryInput').value = text;
+  runSearch();
+}
+
+function clearSearch() {
+  document.getElementById('queryInput').value = '';
+  document.getElementById('resultsHeader').style.display = 'none';
+  document.getElementById('resultsContainer').innerHTML = `
+    <div class="empty-state">
+      <div class="icon" style="color:var(--blue)">&#9673;</div>
+      <p><strong>MDVC Compliance Intelligence</strong><br><br>
+      Type a query above or select an example from the sidebar.<br><br>
+      The engine analyses the <strong>82 evidence types</strong> of the MDVC Taxonomy and returns the most relevant ones for your query, with the exact normative reference (article from GDPR, NIS2, DORA or ENS) that justifies each result.<br><br>
+      <em>How to validate correctness? Check the returned articles against the text of the corresponding regulation.</em></p>
+    </div>`;
+}
+
+function runSearch() {
+  const query = document.getElementById('queryInput').value;
+  if (!query.trim()) return;
+
+  const activeDomains = getActiveDomains();
+  const activeRegs = getActiveRegs();
+  const results = search(query, activeDomains, activeRegs);
+
+  const header = document.getElementById('resultsHeader');
+  const container = document.getElementById('resultsContainer');
+
+  header.style.display = 'flex';
+  if (results.length === 0) {
+    header.innerHTML = `<span>No evidence found for "<strong>${query}</strong>"</span><span>Try broader terms or adjust the filters</span>`;
+    container.innerHTML = `<div class="empty-state"><div class="icon" style="color:var(--gray)">&#128270;</div><p>No results. Try a different query or expand the domain/regulation filters.</p></div>`;
+    return;
+  }
+
+  header.innerHTML = `<span><strong>${results.length}</strong> evidence type${results.length>1?'s':''} found for "<strong>${query}</strong>"</span>
+    <span style="color:var(--gray)">Ranked by relevance &middot; ${activeDomains.length} domain${activeDomains.length>1?'s':''} active</span>`;
+
+  container.innerHTML = results.map((e, i) => {
+    const di = DOMAIN_INFO[e.domain];
+    const borderColor = di.color;
+    return `
+    <div class="result-card" style="border-left-color:${borderColor}; animation-delay:${i*0.04}s">
+      <div class="result-top">
+        <div class="result-id-name">
+          <span class="evidence-id d-${e.domain}" style="background:${di.color}">${e.id}</span>
+          <span class="result-name">${e.name}</span>
+        </div>
+        <div class="relevance-bar" title="Relevance: ${e.pct}%">
+          <div class="bar-bg"><div class="bar-fill" style="width:${e.pct}%"></div></div>
+          <span class="relevance-pct">${e.pct}%</span>
+        </div>
+      </div>
+      <div class="result-meta">
+        ${e.regs.map(r => getRegTag(r)).join('')}
+      </div>
+      <div class="result-desc">${e.desc}</div>
+      <div class="result-domain-row">
+        <span class="domain-badge d-${e.domain}" style="background:${di.color}">${e.domain}</span>
+        <span>Domain ${e.domain}: ${di.name}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Filters trigger automatic re-search
+document.querySelectorAll('#domainFilter input, #regFilter input').forEach(cb => {
+  cb.addEventListener('change', () => { if (document.getElementById('queryInput').value) runSearch(); });
+});
+</script>
+</body>
+</html>

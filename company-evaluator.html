@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MDVC Company Evaluator — Compliance Scorecard</title>
+<style>
+:root {
+  --navy: #1A237E;
+  --blue: #3949AB;
+  --light: #E8EAF6;
+  --green: #00695C;
+  --amber: #F57F17;
+  --teal: #4DB6AC;
+  --gray: #616161;
+  --border: #C5CAE9;
+  --bg: #FAFAFA;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Calibri,sans-serif;background:var(--bg);color:#1a1a1a;min-height:100vh;padding-top:5px;}
+
+/* HEADER */
+header{background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);color:#fff;
+  padding:16px 32px;display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 8px rgba(0,0,0,.25);}
+header .brand{display:flex;align-items:center;gap:12px;}
+header h1{font-size:1.15rem;font-weight:700;}
+header p{font-size:.76rem;opacity:.8;margin-top:2px;}
+header nav a{color:rgba(255,255,255,.82);text-decoration:none;font-size:.78rem;
+  margin-left:14px;padding:5px 11px;border:1px solid rgba(255,255,255,.25);
+  border-radius:5px;transition:all .2s;}
+header nav a:hover{background:rgba(255,255,255,.15);color:#fff;}
+header nav a.active{background:rgba(255,255,255,.2);color:#fff;}
+
+/* HERO SEARCH */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,#2a4f8a 100%);
+  padding:40px 20px 48px;text-align:center;color:#fff;}
+.hero h2{font-size:1.6rem;font-weight:800;margin-bottom:8px;}
+.hero p{font-size:.9rem;opacity:.8;margin-bottom:28px;max-width:600px;margin-left:auto;margin-right:auto;}
+.search-wrap{max-width:640px;margin:0 auto;position:relative;}
+.search-input-row{display:flex;gap:0;border-radius:12px;overflow:hidden;
+  box-shadow:0 4px 20px rgba(0,0,0,.3);}
+#companyInput{flex:1;padding:16px 20px;border:none;font-size:1rem;
+  background:#fff;color:#1a1a1a;outline:none;}
+#analyzeBtn{padding:16px 28px;background:var(--amber);color:#fff;border:none;
+  font-size:.95rem;font-weight:700;cursor:pointer;transition:background .2s;white-space:nowrap;}
+#analyzeBtn:hover{background:#E65100;}
+.autocomplete-list{position:absolute;top:100%;left:0;right:0;background:#fff;
+  border:1px solid var(--border);border-top:none;border-radius:0 0 10px 10px;
+  box-shadow:0 6px 20px rgba(0,0,0,.15);z-index:100;max-height:280px;overflow-y:auto;}
+.autocomplete-item{padding:11px 18px;cursor:pointer;display:flex;align-items:center;
+  gap:10px;font-size:.88rem;border-bottom:1px solid #f3f4f6;transition:background .1s;}
+.autocomplete-item:hover{background:var(--light);}
+.autocomplete-item .sector-icon{font-size:1.1rem;}
+.autocomplete-item .co-name{font-weight:600;color:var(--navy);}
+.autocomplete-item .co-sector{font-size:.75rem;color:var(--gray);}
+.hint{font-size:.76rem;opacity:.6;margin-top:10px;}
+
+/* MAIN */
+main{max-width:1050px;margin:0 auto;padding:28px 18px 60px;}
+.section-label{font-size:.7rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;
+  color:var(--gray);margin-bottom:10px;margin-top:28px;}
+
+/* CARDS */
+.card{background:#fff;border-radius:12px;padding:20px 22px;
+  box-shadow:0 1px 6px rgba(0,0,0,.09);margin-bottom:14px;}
+.card h3{font-size:.9rem;font-weight:700;color:var(--navy);margin-bottom:12px;}
+
+/* COMPANY PROFILE */
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.profile-card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 6px rgba(0,0,0,.09);}
+.company-header{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.company-logo{width:52px;height:52px;border-radius:10px;
+  background:var(--light);display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;flex-shrink:0;}
+.company-name{font-size:1.25rem;font-weight:800;color:var(--navy);}
+.company-meta{font-size:.78rem;color:var(--gray);margin-top:3px;}
+.sector-badge{display:inline-flex;align-items:center;gap:6px;
+  background:var(--light);border:1px solid var(--border);border-radius:20px;
+  padding:5px 12px;font-size:.78rem;font-weight:600;color:var(--navy);margin-bottom:12px;}
+
+.reg-list{display:flex;flex-direction:column;gap:7px;}
+.reg-item{display:flex;align-items:center;gap:10px;padding:9px 12px;
+  border-radius:8px;font-size:.82rem;}
+.reg-item.gdpr{background:#dbeafe;color:#1e3a8a;}
+.reg-item.nis2-ess{background:#dcfce7;color:#14532d;}
+.reg-item.nis2-imp{background:#d1fae5;color:#065f46;}
+.reg-item.dora{background:#fef3c7;color:#78350f;}
+.reg-item.ens{background:#ede9fe;color:#4c1d95;}
+.reg-item.note{background:#f8fafc;color:#64748b;font-size:.76rem;font-style:italic;}
+.reg-icon{font-size:1rem;flex-shrink:0;}
+
+/* SCORE SECTION */
+.score-grid{display:grid;grid-template-columns:220px 1fr;gap:14px;align-items:start;}
+.gauge-card{background:#fff;border-radius:12px;padding:20px;
+  box-shadow:0 1px 6px rgba(0,0,0,.09);text-align:center;}
+.gauge-wrap{position:relative;width:160px;height:160px;margin:0 auto 12px;}
+.gauge-svg{width:160px;height:160px;}
+.gauge-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  text-align:center;}
+.gauge-pct{font-size:2.2rem;font-weight:800;color:var(--navy);line-height:1;}
+.gauge-label{font-size:.7rem;color:var(--gray);margin-top:2px;}
+.gauge-subtitle{font-size:.78rem;color:var(--gray);line-height:1.4;}
+.gauge-subtitle strong{color:var(--navy);}
+
+.evidence-bars{background:#fff;border-radius:12px;padding:20px;
+  box-shadow:0 1px 6px rgba(0,0,0,.09);}
+.evidence-bars h3{font-size:.9rem;font-weight:700;color:var(--navy);margin-bottom:14px;}
+.ebar{margin-bottom:12px;}
+.ebar-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.ebar-name{font-size:.8rem;font-weight:600;color:#374151;}
+.ebar-score{font-size:.78rem;color:var(--gray);}
+.ebar-bg{height:8px;background:#e5e7eb;border-radius:4px;}
+.ebar-fill{height:8px;border-radius:4px;transition:width .6s ease;}
+.ebar-found{font-size:.72rem;color:var(--green);margin-top:3px;}
+.ebar-missing{font-size:.72rem;color:#b91c1c;margin-top:3px;}
+
+/* GAP VISUALIZATION */
+.gap-card{background:#fff;border-radius:12px;padding:22px;
+  box-shadow:0 1px 6px rgba(0,0,0,.09);}
+.gap-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.gap-header h3{font-size:.95rem;font-weight:700;color:var(--navy);}
+.gap-columns{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.gap-col{border-radius:10px;padding:16px;}
+.gap-col.public{background:#f0fdf4;border:1px solid #bbf7d0;}
+.gap-col.internal{background:#fef9f0;border:1px solid #fed7aa;}
+.gap-col h4{font-size:.82rem;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.gap-col.public h4{color:var(--green);}
+.gap-col.internal h4{color:var(--amber);}
+.gap-item{font-size:.76rem;padding:5px 8px;border-radius:5px;margin-bottom:4px;
+  display:flex;align-items:flex-start;gap:6px;line-height:1.4;}
+.gap-item.found{background:rgba(0,105,92,.08);color:#004D40;}
+.gap-item.missing{background:rgba(245,127,23,.07);color:#E65100;}
+.gap-item .dot{flex-shrink:0;width:7px;height:7px;border-radius:50%;margin-top:4px;}
+.gap-item.found .dot{background:var(--green);}
+.gap-item.missing .dot{background:var(--amber);}
+
+/* 82 DOTS VISUALIZATION */
+.dots-section{margin-top:16px;}
+.dots-title{font-size:.76rem;font-weight:700;color:var(--gray);margin-bottom:8px;
+  display:flex;justify-content:space-between;}
+.dots-grid{display:flex;flex-wrap:wrap;gap:4px;}
+.ev-dot{width:14px;height:14px;border-radius:3px;cursor:default;
+  transition:transform .15s;position:relative;}
+.ev-dot:hover::after{content:attr(data-tip);position:absolute;bottom:18px;left:50%;
+  transform:translateX(-50%);background:var(--navy);color:#fff;font-size:.65rem;
+  padding:3px 6px;border-radius:4px;white-space:nowrap;z-index:10;pointer-events:none;}
+.ev-dot.public-found{background:var(--green);}
+.ev-dot.partial{background:var(--amber);}
+.ev-dot.internal{background:#d1d5db;}
+.dots-legend{display:flex;gap:16px;margin-top:8px;font-size:.72rem;color:var(--gray);}
+.dots-legend span{display:flex;align-items:center;gap:5px;}
+.dot-sq{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+
+/* FULL PLATFORM CTA */
+.cta-card{background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);
+  border-radius:12px;padding:24px;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);}
+.cta-card h3{font-size:1.05rem;font-weight:700;margin-bottom:6px;}
+.cta-card p{font-size:.82rem;opacity:.85;line-height:1.5;margin-bottom:16px;}
+.cta-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.cta-item{background:rgba(255,255,255,.1);border-radius:8px;padding:11px 14px;
+  font-size:.78rem;display:flex;align-items:flex-start;gap:8px;}
+.cta-item .ci{font-size:1rem;flex-shrink:0;}
+.potential-bar{background:rgba(255,255,255,.15);border-radius:8px;padding:12px 16px;
+  display:flex;align-items:center;gap:14px;}
+.pot-label{font-size:.78rem;opacity:.8;white-space:nowrap;}
+.pot-track{flex:1;height:10px;background:rgba(255,255,255,.2);border-radius:5px;}
+.pot-fill{height:10px;border-radius:5px;background:linear-gradient(90deg,#4DB6AC,#7986CB);}
+.pot-pct{font-size:.85rem;font-weight:700;white-space:nowrap;}
+
+/* SECTOR SELECTOR */
+.sector-selector{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px;}
+.sector-btn{background:#fff;border:2px solid var(--border);border-radius:10px;
+  padding:14px;text-align:center;cursor:pointer;transition:all .2s;}
+.sector-btn:hover{border-color:var(--blue);background:var(--light);}
+.sector-btn .si{font-size:1.6rem;margin-bottom:6px;}
+.sector-btn .sl{font-size:.78rem;font-weight:600;color:var(--navy);}
+.sector-btn .sd{font-size:.7rem;color:var(--gray);margin-top:2px;}
+
+/* DATA REQUIREMENTS TABLE */
+.data-table{width:100%;border-collapse:collapse;font-size:.79rem;}
+.data-table th{background:var(--navy);color:#fff;padding:9px 12px;text-align:left;font-weight:600;}
+.data-table td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:top;}
+.data-table tr:nth-child(even) td{background:#f8fafc;}
+.tag{font-size:.68rem;padding:2px 7px;border-radius:10px;font-weight:600;white-space:nowrap;}
+.tag-ext{background:#dbeafe;color:#1e40af;}
+.tag-int{background:#fee2e2;color:#991b1b;}
+.tag-semi{background:#fef3c7;color:#92400e;}
+
+/* STATES */
+#initialState,#sectorSelectState,#loadingState,#resultsState{display:none;}
+#initialState{display:block;}
+.loading-spinner{text-align:center;padding:48px;color:var(--gray);}
+.loading-spinner .spin{font-size:2.5rem;animation:spin 1s linear infinite;display:inline-block;margin-bottom:12px;}
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg)}}
+
+footer{text-align:center;padding:18px;font-size:.73rem;color:var(--gray);
+  border-top:1px solid var(--border);background:#fff;margin-top:20px;}
+</style>
+</head>
+<body>
+
+<div style="height:5px;background:#00695C;width:100%;position:fixed;top:0;left:0;z-index:999;"></div>
+
+<header>
+  <div class="brand">
+    <div style="font-size:1.8rem;">🛡️</div>
+    <div>
+      <h1>MDVC Platform — Company Evaluator</h1>
+      <p>GDPR · NIS2 · DORA · ENS compliance analysis based on publicly verifiable evidence</p>
+    </div>
+  </div>
+  <nav>
+    <a href="compliance-intelligence.html">Compliance Intelligence</a>
+    <a href="platform-screens.html">Platform Screens</a>
+    <a href="index.html" style="background:rgba(255,255,255,0.15);padding:6px 14px;border-radius:6px;">&#8592; Hub</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h2>Evaluate the compliance of any company</h2>
+  <p>Enter any company name. The system detects the sector, activates the applicable regulatory framework, and generates a compliance scorecard based on publicly verifiable information.</p>
+  <div class="search-wrap">
+    <div class="search-input-row">
+      <input type="text" id="companyInput" placeholder="E.g.: BBVA, Telefónica, Iberdrola, Mercadona..."
+        autocomplete="off" oninput="onInput()" onkeydown="onKeydown(event)">
+      <button id="analyzeBtn" onclick="analyze()">Analyse →</button>
+    </div>
+    <div class="autocomplete-list" id="autocompleteList" style="display:none"></div>
+    <p class="hint">Pre-configured: BBVA · Santander · Telefónica · Iberdrola · Mercadona · Inditex · Mapfre · Repsol · AENA · Hospital La Paz · Correos · El Corte Inglés · Endesa · or type any company</p>
+  </div>
+</div>
+
+<main>
+  <!-- INITIAL STATE -->
+  <div id="initialState">
+    <div class="section-label">How this evaluator works</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
+      <div class="card" style="border-top:3px solid var(--blue);">
+        <div style="font-weight:700;color:var(--navy);margin-bottom:6px;">Enter the company</div>
+        <div style="font-size:.82rem;color:var(--gray);">Any Spanish or EU company. The system recognises well-known companies and can analyse any other by sector.</div>
+      </div>
+      <div class="card" style="border-top:3px solid var(--blue);">
+        <div style="font-weight:700;color:var(--navy);margin-bottom:6px;">Sector and regulation detection</div>
+        <div style="font-size:.82rem;color:var(--gray);">Identifies the sector and determines which regulations apply: GDPR, NIS2 (essential/important), DORA (financial), ENS (public).</div>
+      </div>
+      <div class="card" style="border-top:3px solid var(--amber);">
+        <div style="font-weight:700;color:var(--navy);margin-bottom:6px;">Public data score vs. MDVC platform</div>
+        <div style="font-size:.82rem;color:var(--gray);">Public data alone reaches 25–35%. MDVC manages 70+ internal evidence types and raises the score to ~85%.</div>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green);">
+        <div style="font-weight:700;color:var(--navy);margin-bottom:6px;">The remaining 80%</div>
+        <div style="font-size:.82rem;color:var(--gray);">Most real compliance comes from internal evidence. MDVC Platform manages those 70+ evidence items and raises the score up to 85%.</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:6px;background:#fff8eb;border:1px solid #fcd34d;">
+      <div style="font-size:.85rem;color:#78350f;line-height:1.6;">
+        <strong>Methodological note:</strong> This evaluator analyses exclusively publicly accessible information (web policies, official registries, published annual reports, announced certifications). The result represents a <strong>partial estimate of external compliance</strong>. Real and complete compliance — the kind that withstands regulatory audit — requires systematic management of internal evidence through MDVC Platform.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTOR SELECTOR -->
+  <div id="sectorSelectState">
+    <div class="card">
+      <h3>We couldn't identify the sector automatically. What sector does <span id="unknownCompanyName" style="color:var(--blue)"></span> belong to?</h3>
+      <div class="sector-selector" id="sectorSelectorGrid"></div>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loadingState">
+    <div class="loading-spinner">
+      <div class="spin">⚙️</div>
+      <div style="font-size:.9rem;font-weight:600;">Analysing public information...</div>
+      <div style="font-size:.78rem;margin-top:6px;">Identifying sector · Applying regulatory framework · Calculating MDVC score</div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="resultsState">
+
+    <div class="section-label">Company profile and applicable regulatory framework</div>
+    <div class="profile-grid">
+      <div class="profile-card">
+        <div class="company-header">
+          <div class="company-logo" id="r-icon"></div>
+          <div>
+            <div class="company-name" id="r-name"></div>
+            <div class="company-meta" id="r-meta"></div>
+          </div>
+        </div>
+        <div class="sector-badge" id="r-sector-badge"></div>
+        <div style="font-size:.78rem;color:var(--gray);line-height:1.5;" id="r-sector-note"></div>
+      </div>
+      <div class="profile-card">
+        <h3 style="font-size:.85rem;font-weight:700;color:var(--navy);margin-bottom:10px;">Applicable regulatory framework</h3>
+        <div class="reg-list" id="r-reg-list"></div>
+      </div>
+    </div>
+
+    <!-- ADDITIONAL REGS WARNING -->
+    <div id="r-additional-regs-wrap" style="display:none;margin-bottom:14px;">
+      <div class="section-label">Additional sector-specific regulation — currently outside MDVC Platform scope</div>
+      <div class="card" style="border-left:4px solid #f97316;">
+        <h3 style="color:#b45309;margin-bottom:10px;">This sector has additional specific regulation beyond GDPR · NIS2 · DORA · ENS</h3>
+        <div id="r-additional-regs"></div>
+      </div>
+    </div>
+
+    <div class="section-label">Compliance score — Verified public data</div>
+    <div class="score-grid">
+      <div class="gauge-card">
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 160 160" id="gaugeSvg">
+            <circle cx="80" cy="80" r="62" fill="none" stroke="#e5e7eb" stroke-width="14"/>
+            <circle cx="80" cy="80" r="62" fill="none" stroke="#3949AB" stroke-width="14"
+              stroke-dasharray="389.6" stroke-dashoffset="389.6"
+              stroke-linecap="round" transform="rotate(-90 80 80)" id="gaugeArc"/>
+          </svg>
+          <div class="gauge-text">
+            <div class="gauge-pct" id="r-score-pct">0%</div>
+            <div class="gauge-label">public score</div>
+          </div>
+        </div>
+        <div class="gauge-subtitle" id="r-gauge-subtitle"></div>
+      </div>
+      <div class="evidence-bars">
+        <h3>Evidence evaluated from public sources</h3>
+        <div id="r-ebars"></div>
+        <div style="margin-top:10px;padding:10px 12px;background:#f8fafc;border-radius:8px;font-size:.75rem;color:var(--gray);">
+          <strong style="color:var(--navy);">Sources analysed:</strong> corporate website, privacy policy, legal notice, cookie policy, annual report, AEPD/CNIL registry, certification announcements.
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Gap analysis — What MDVC Platform sees vs. what is public</div>
+    <div class="gap-card">
+      <div class="gap-header">
+        <h3>Compliance visibility: public data vs. internal evidence</h3>
+        <div style="font-size:.78rem;color:var(--gray);">Across the 82 evidence types in the MDVC Taxonomy</div>
+      </div>
+      <div class="gap-columns">
+        <div class="gap-col public">
+          <h4>Visible from outside (~10–20 evidence items)</h4>
+          <div id="r-public-found"></div>
+        </div>
+        <div class="gap-col internal">
+          <h4>Only with MDVC Platform (~60–72 evidence items)</h4>
+          <div id="r-internal-needed"></div>
+        </div>
+      </div>
+      <div class="dots-section">
+        <div class="dots-title">
+          <span>Coverage of all 82 MDVC evidence types</span>
+          <span id="r-dots-summary"></span>
+        </div>
+        <div class="dots-grid" id="r-dots"></div>
+        <div class="dots-legend">
+          <span><div class="dot-sq" style="background:var(--green)"></div>Publicly visible</span>
+          <span><div class="dot-sq" style="background:var(--amber)"></div>Partially assessable</span>
+          <span><div class="dot-sq" style="background:#d1d5db"></div>Internal access only (MDVC Platform)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">With MDVC Platform — Potential score and required data</div>
+    <div class="cta-card">
+      <h3>What would change with the full platform?</h3>
+      <p>By providing access to internal evidence, the compliance score moves from <strong id="r-public-pct2"></strong> (public data) to an estimated range of <strong id="r-potential-range"></strong>. This is what the regulatory auditor needs to see.</p>
+      <div class="cta-grid" id="r-cta-grid"></div>
+      <div class="potential-bar">
+        <span class="pot-label">Current public score</span>
+        <div class="pot-track"><div class="pot-fill" id="r-pot-fill" style="width:0%"></div></div>
+        <span class="pot-pct" id="r-pot-pct"></span>
+      </div>
+      <div style="margin-top:8px;font-size:.73rem;opacity:.7;">
+        The potential score with the full platform is an estimate based on sectoral benchmarks. The actual score depends on the quality and completeness of internal evidence provided.
+      </div>
+    </div>
+
+    <div class="section-label">How would the company use MDVC Platform? — Required internal data</div>
+    <div class="card">
+      <h3 style="margin-bottom:14px;">What we need from the company for a complete analysis</h3>
+      <table class="data-table">
+        <thead>
+          <tr><th>Evidence category</th><th>Access type</th><th>Example document</th><th>MDVC evidence types covered</th></tr>
+        </thead>
+        <tbody id="r-data-table"></tbody>
+      </table>
+      <div style="margin-top:12px;font-size:.76rem;color:var(--gray);line-height:1.5;">
+        <strong>MDVC onboarding process:</strong> The company completes the regulatory profile on the platform (~30 min) → uploads or connects its internal evidence → the MDVC scoring engine generates a full report with traceability → the report is ready to present to the board and the regulator.
+      </div>
+    </div>
+
+    <div style="margin-top:20px;text-align:center;">
+      <a href="compliance-intelligence.html" style="display:inline-block;background:var(--blue);color:#fff;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:700;font-size:.9rem;margin-right:10px;">Explore Compliance Intelligence</a>
+    </div>
+
+  </div><!-- /resultsState -->
+</main>
+
+<footer>
+  <strong>MDVC Platform</strong> — AI-Native Compliance Infrastructure · TFG Business &amp; Technology · Universidad Camilo José Cela · Alberto Martín Franco · 2025-26 · Academic prototype · Score based on sector benchmarks and public information · No API required
+</footer>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  SECTORS DATABASE
+// ══════════════════════════════════════════════════════
+const SECTORS = {
+  financial:{label:'Financial / Banking',icon:'🏦',
+    regs:[
+      {cls:'gdpr',icon:'🇪🇺',text:'GDPR 2016/679 — Mandatory',sub:'Accountability principle Art. 5.2; records Art. 30; breaches Art. 33-34'},
+      {cls:'nis2-ess',icon:'🔒',text:'NIS2 — Essential Entity (Annex I)',sub:'Banking in Annex I sector 3. Art. 20 board governance; Art. 21 measures; Art. 23 notification'},
+      {cls:'dora',icon:'🏦',text:'DORA 2022/2554 — Mandatory since Jan. 2025',sub:'Credit, payment and investment entities. Arts. 5-16 ICT risk; Art. 26 TLPT; Arts. 28-31 third parties'},
+    ],
+    note:'The financial sector is the most regulated: GDPR + NIS2 as an essential entity + sector-specific DORA. DORA imposes additional requirements on digital operational resilience, ICT third-party management and penetration testing (TLPT) with no equivalent in other sectors.',
+    potential:[68,85],benchScore:17},
+
+  insurance:{label:'Insurance / Reinsurance',icon:'🏛️',
+    regs:[
+      {cls:'gdpr',icon:'🇪🇺',text:'GDPR 2016/679 — Mandatory',sub:'Large-scale processing of personal and health data (Art. 9)'},
+      {cls:'nis2-imp',icon:'🔒',text:'NIS2 — Important Entity (Annex II)',sub:'Relevant insurers in Annex II. Risk management and notification obligations'},
+      {cls:'dora',icon:'🏦',text:'DORA 2022/2554 — Applicable',sub:'Insurance and reinsurance companies included in the DORA perimeter'},
+    ],
+    note:'Insurers process health data (GDPR special category) and are within the DORA scope. NIS2 as an important entity with more flexible deadlines than essential entities but equivalent substantive obligations.',
+    potential:[62,80],benchScore:15},
+
+  healthcare:{label:'Healthcare',icon:'🏥',
+    regs:[
+      {cls:'gdpr',icon:'🇪🇺',text:'GDPR 2016/679 — Special category data',sub:'Health data Art. 9: maximum protection level. Mandatory DPIA Art. 35. Mandatory DPO Art. 37'},
+      {cls:'nis2-ess',icon:'🔒',text:'NIS2 — Essential Entity (Annex I)',sub:'Healthcare in Annex I sector 5. Security and board governance obligations Art. 20'},
+    ],
+    note:'Health data is a GDPR special category (Art. 9) with a processing prohibition except for explicit exceptions. This raises protection obligations and makes a Data Protection Impact Assessment (DPIA) mandatory. Public healthcare may also fall under ENS.',
+    potential:[60,78],benchScore:13},
+
+  energy:{label:'Energy',icon:'⚡',
+    regs:[
+      {cls:'gdpr',icon:'🇪🇺',text:'GDPR 2016/679 — Mandatory',sub:'Processing of employee, customer and energy consumption data'},
+      {cls:'nis2-ess',icon:'🔒',text:'NIS2 — Essential Entity (Annex I)',sub:'Electricity, gas, oil in Annex I sectors 1-2. Maximum obligations'},
+    ],
+    note:'Energy infrastructures are critical under NIS2 Annex I, with the most demanding requirements. SCADA/OT systems present specific challenges addressed in the MDVC Taxonomy Domain B (technical controls).',
+    potential:[63,81],benchScore:15},
+
+  telecom:{label:'Telecommunications',icon:'📡',
+    regs:[
+      {cls:'gdpr',icon:'🇪🇺',text:'GDPR 2016/679 — Mandatory',sub:'Millions of subscriber personal data; traffic and location data'},
+      {cls:'nis2-ess',icon:'🔒',text:'NIS2 — Essential Entity (Annex I)',sub:'Digital infrastructures and digital service providers in Annex I sector 8'},
+    ],
+    note:'Telecoms are critical digital infrastructures under NIS2. They process particularly sensitive data (communications, location) and are frequent cyberattack targets. Mandatory incident notification within 24h to the competent authority.',
+    potential:[65,82],benchScore:16},
+
+  public:{label:'Public Administration',icon:'🏛️',
+    regs:[
+      {cls:'gdpr',icon:'🇪🇺',text:'GDPR 2016/679 — Mandatory',sub:'Public authorities are data controllers with mandatory DPO'},
+      {cls:'nis2-ess',icon:'🔒',text:'NIS2 — Essential Entity (Annex I)',sub:'Central and regional public administration in Annex I sector 11'},
+      {cls:'ens',icon:'🇪🇸',text:'ENS — Royal Decree 311/2022 — Mandatory',sub:'National Security Framework: basic/medium/high categorisation; declaration of conformity; applies to all Spanish public administration and its ICT suppliers'},
+    ],
+    note:'Spanish Public Administration has a triple obligation: GDPR + NIS2 + ENS. The ENS is specific to the national context and requires system categorisation, application of Annex II measures, and a declaration or certification of conformity. ICT suppliers are also within ENS scope.',
+    potential:[58,76],benchScore:14},
+
+  transport:{label:'Transport',icon:'✈️',
+    regs:[
+      {cls:'gdpr',icon:'🇪🇺',text:'GDPR 2016/679 — Mandatory',sub:'Passenger, employee and management system data'},
+      {cls:'nis2-ess',icon:'🔒',text:'NIS2 — Essential Entity (Annex I)',sub:'Aviation, rail, maritime transport in Annex I sector 6'},
+    ],
+    note:'The transport sector is critical under NIS2 due to its societal impact. Airports, airlines and railways have essential obligations. Disruption of their ICT systems can have immediate systemic impact.',
+    potential:[60,79],benchScore:15},
+
+  retail:{label:'Retail / Distribution',icon:'🛍️',
+    regs:[
+      {cls:'gdpr',icon:'🇪🇺',text:'GDPR 2016/679 — Mandatory',sub:'Customer data, payments, purchase behaviour, loyalty programmes'},
+      {cls:'nis2-imp',icon:'🔒',text:'NIS2 — Important Entity (if >50 employees and >€10M)',sub:'Large retail chains under NIS2 Annex II by size. Notification deadlines: 72h (vs 24h for essential entities)'},
+    ],
+    note:'Retail handles large volumes of customer personal data. NIS2 applies as an important entity if the thresholds of Art. 3 are exceeded (50+ employees or €10M+). E-commerce adds payment security and card data protection obligations.',
+    potential:[55,72],benchScore:11},
+
+  maritime:{label:'Maritime Transport / Ports',icon:'⚓',
+    regs:[
+      {cls:'gdpr',icon:'🇪🇺',text:'GDPR 2016/679 — Mandatory',sub:'Employee, passenger and port operations data'},
+      {cls:'nis2-ess',icon:'🔒',text:'NIS2 — Essential Entity (Annex I)',sub:'Maritime transport in Annex I sector 6. Essential obligations'},
+    ],
+    additionalRegs:[
+      {icon:'⚓',text:'Regulation (EC) 725/2004 — Ship and Port Facility Security',sub:'Security measures at port facilities; protection plans; security officers'},
+      {icon:'🚢',text:'Directive 2005/65/EC — Port Security',sub:'Port security assessments; port security plans; port authorities'},
+      {icon:'🌊',text:'ISPS Code — International Ship and Port Security',sub:'IMO international standard; protection levels 1-2-3; security declarations'},
+    ],
+    note:'The maritime/port sector has a specific layer of security regulation (ISPS Code + Regulation 725/2004) that goes beyond NIS2 in terms of physical security and facilities. MDVC Platform covers the cyber dimension (NIS2); physical port security requires additional modules not included in the current version.',
+    potential:[58,74],benchScore:13},
+
+  nuclear:{label:'Nuclear Sector',icon:'☢️',
+    regs:[
+      {cls:'gdpr',icon:'🇪🇺',text:'GDPR 2016/679 — Mandatory',sub:'Employee and operations data'},
+      {cls:'nis2-ess',icon:'🔒',text:'NIS2 — Essential Entity (Annex I)',sub:'Nuclear infrastructure in critical sectors Annex I'},
+    ],
+    additionalRegs:[
+      {icon:'☢️',text:'Directive 2014/87/Euratom — Nuclear Safety',sub:'National responsibilities; peer reviews; nuclear emergency plans'},
+      {icon:'🏛️',text:'CSN Regulation — Nuclear Safety Council',sub:'Operating licences; inspections; event notification'},
+      {icon:'🌍',text:'Nuclear Safety Convention (IAEA)',sub:'International safety commitments; periodic reviews'},
+    ],
+    note:'The nuclear sector is the most regulated of all. In addition to NIS2 cybersecurity, it is subject to a comprehensive nuclear safety regime with CSN oversight, IAEA inspections and Euratom regulation. MDVC Platform covers only the cyber dimension (NIS2); nuclear safety requires separate, specialised regulatory management.',
+    potential:[55,70],benchScore:12},
+
+  aviation:{label:'Aviation / Airports',icon:'✈️',
+    regs:[
+      {cls:'gdpr',icon:'🇪🇺',text:'GDPR 2016/679 — Mandatory',sub:'Passenger data (PNR), employees and flight operations'},
+      {cls:'nis2-ess',icon:'🔒',text:'NIS2 — Essential Entity (Annex I)',sub:'Aviation in Annex I sector 6. National critical infrastructure'},
+    ],
+    additionalRegs:[
+      {icon:'✈️',text:'Regulation (EU) 2018/1139 — EASA — Air Safety',sub:'Technical airworthiness standards; flight operations; personnel training'},
+      {icon:'🔒',text:'Regulation (EC) 300/2008 — Civil Aviation Security',sub:'Security measures at airports; access control; security checkpoints'},
+      {icon:'📋',text:'Regulation (EU) 2016/679 + PNR Directive 2016/681',sub:'Passenger Name Record (PNR) data: retention, transmission to Passenger Information Units'},
+    ],
+    note:'Aviation has a very dense safety (non-cyber) regulatory framework under EASA and Regulation 300/2008. MDVC Platform covers NIS2 cybersecurity; aviation operational safety and PNR data processing require additional specialised regulatory management.',
+    potential:[60,76],benchScore:14},
+
+  pharma:{label:'Pharmaceutical / Health',icon:'💊',
+    regs:[
+      {cls:'gdpr',icon:'🇪🇺',text:'GDPR 2016/679 — Health data Art. 9',sub:'Special category data with maximum protection obligations; mandatory DPIA'},
+      {cls:'nis2-ess',icon:'🔒',text:'NIS2 — Essential Entity (Annex I)',sub:'Manufacture of basic pharmaceutical products in Annex I sector 4'},
+    ],
+    additionalRegs:[
+      {icon:'💊',text:'Regulation (EU) 536/2014 — Clinical Trials',sub:'Trial data management; informed consent; EU CT registry'},
+      {icon:'🏥',text:'GxP Standards (GMP/GCP/GLP) — Good Practices',sub:'Good Manufacturing, Clinical and Laboratory Practices: data integrity, system validation'},
+      {icon:'🌡️',text:'Directive 2001/83/EC — Medicinal Products for Human Use',sub:'Pharmacovigilance; notification of suspected adverse reactions (SUSAR)'},
+    ],
+    note:'The pharmaceutical sector combines GDPR health data obligations with industry-specific GxP standards, which include data integrity and computerised system validation (CSV/CSA) requirements that go beyond NIS2 cybersecurity. MDVC Platform covers the NIS2/GDPR dimension; GxP validation requires specific processes.',
+    potential:[58,74],benchScore:13},
+
+  general:{label:'General Company / SME',icon:'🏢',
+    regs:[
+      {cls:'gdpr',icon:'🇪🇺',text:'GDPR 2016/679 — Mandatory (if processing personal data)',sub:'Principle of proactive accountability. Appropriate technical and organisational measures Art. 32'},
+      {cls:'nis2-imp',icon:'🔒',text:'NIS2 — Important Entity (conditional on size)',sub:'Applies only if exceeding 50 employees or €10M turnover (NIS2 Art. 3). SMEs generally out of scope'},
+    ],
+    note:'For an SME (<50 employees, <€10M) the main obligation is GDPR. If it exceeds the thresholds and operates in NIS2 Annex II sectors, it also falls under that directive. MDVC-Lite is designed specifically for this segment with reduced cost and complexity.',
+    potential:[50,68],benchScore:10},
+};
+
+// ══════════════════════════════════════════════════════
+//  PRE-CONFIGURED COMPANIES DATABASE
+// ══════════════════════════════════════════════════════
+const COMPANIES = {
+  'bbva':{display:'BBVA',sector:'financial',employees:'~115,000',revenue:'~€29,000M',
+    icon:'🏦',founded:1857,listed:true,
+    publicEvidence:{
+      privacy:{name:'Privacy Policy',score:5,max:5,found:true,
+        detail:'Complete policy, GDPR-updated, accessible on website, with DPA by region',
+        types:['A-07','A-06','A-16']},
+      dpo:{name:'Published DPO',score:3,max:3,found:true,
+        detail:'DPO published with contact details on corporate website',
+        types:['E-03']},
+      cookies:{name:'Cookie compliance',score:3,max:3,found:true,
+        detail:'Granular banner, detailed policy, rejection options',
+        types:['A-07']},
+      certs:{name:'Security certifications',score:4,max:4,found:true,
+        detail:'ISO 27001 certified, DORA readiness statement in annual report 2024',
+        types:['A-02','D-14','E-09']},
+      board:{name:'Published board governance',score:2,max:3,found:true,
+        detail:'Cybersecurity section in annual report; published ICT risk management policy',
+        types:['E-05','E-09','E-04']},
+      breach:{name:'Incident history',score:1,max:1,found:true,
+        detail:'No significant breaches publicly reported (2021-2024)',
+        types:['C-04']},
+      dora:{name:'DORA compliance statements',score:2,max:2,found:true,
+        detail:'DORA readiness communications in investor relations Q4 2024',
+        types:['D-03','D-02']},
+    },
+    publicItems:['A-07','A-06','A-16','E-03','A-07','A-02','D-14','E-09','E-05','E-04','C-04','D-03','D-02'],
+    internalGaps:[
+      'Board meeting minutes on cybersecurity (E-01)',
+      'Board cybersecurity training records (E-02)',
+      'Internal incident management records (C-03, C-06, C-07)',
+      'DPA contracts with all data processors (D-06, D-07)',
+      'DORA mandatory TLPT penetration test results (B-02)',
+      'SIEM and internal monitoring logs (B-10, B-21)',
+      'Privileged access management (PAM) records (B-09)',
+      'Periodic access reviews and recertification (B-08)',
+      'ICT provider concentration risk assessment (D-10)',
+      '60+ additional evidence types only visible with MDVC Platform',
+    ]},
+
+  'santander':{display:'Banco Santander',sector:'financial',employees:'~200,000',revenue:'~€57,000M',
+    icon:'🏦',founded:1857,listed:true,
+    publicEvidence:{
+      privacy:{name:'Privacy Policy',score:5,max:5,found:true,detail:'Country-specific policies, GDPR-updated',types:['A-07','A-06']},
+      dpo:{name:'Published DPO',score:3,max:3,found:true,detail:'DPO with published contact channel',types:['E-03']},
+      cookies:{name:'Cookie compliance',score:3,max:3,found:true,detail:'Cookie banner with granular options',types:['A-07']},
+      certs:{name:'Security certifications',score:3,max:4,found:true,detail:'ISO 27001; DORA communications in annual report',types:['A-02','D-14']},
+      board:{name:'Published board governance',score:2,max:3,found:true,detail:'Technology and cybersecurity committee mentioned in annual report',types:['E-05','E-09']},
+      breach:{name:'Incident history',score:0,max:1,found:false,detail:'Customer data leak reported in 2024 in some markets',types:['C-04']},
+      dora:{name:'DORA compliance statements',score:2,max:2,found:true,detail:'DORA section in annual report 2024',types:['D-03']},
+    },
+    publicItems:['A-07','A-06','E-03','A-02','D-14','E-05','E-09','D-03'],
+    internalGaps:['Internal Cybersecurity Committee meeting minutes (E-01)','Board cybersecurity training (E-02)','Internally managed incident records (C-03)','DPAs with all data processors (D-06)','TLPT and penetration test results (B-02)','Technical network and endpoint configurations (B-04, B-06)','60+ additional evidence items only with MDVC Platform']},
+
+  'telefonica':{display:'Telefónica',sector:'telecom',employees:'~100,000',revenue:'~€40,000M',
+    icon:'📡',founded:1924,listed:true,
+    publicEvidence:{
+      privacy:{name:'Privacy Policy',score:5,max:5,found:true,detail:'Complete multi-jurisdiction policy, accessible and clear',types:['A-07','A-06']},
+      dpo:{name:'Published DPO',score:3,max:3,found:true,detail:'DPO published with contact channel',types:['E-03']},
+      cookies:{name:'Cookie compliance',score:3,max:3,found:true,detail:'Banner with categories and preference options',types:['A-07']},
+      certs:{name:'Security certifications',score:4,max:4,found:true,detail:'ISO 27001, NIST CSF adopted, Telefónica Tech cybersecurity publications',types:['A-02','D-14','E-09']},
+      board:{name:'Published board governance',score:3,max:3,found:true,detail:'Cybersecurity Oversight Committee in bylaws; extensive section in ESG report',types:['E-01','E-05','E-09']},
+      breach:{name:'Incident history',score:1,max:1,found:true,detail:'No major breaches reported in the last 3 years',types:['C-04']},
+      dora:{name:'DORA compliance statements',score:0,max:2,found:false,detail:'DORA does not apply (not a financial entity)',types:[]},
+    },
+    publicItems:['A-07','A-06','E-03','A-02','D-14','E-09','E-01','E-05','C-04'],
+    internalGaps:['Detailed Cybersecurity Committee meeting minutes (E-01)','Internal board training (E-02)','Operational incident logs (C-03, B-10)','Network supplier contracts (D-02, D-08)','Core network technical configurations (B-04, B-05)','62+ additional evidence items only with MDVC Platform']},
+
+  'iberdrola':{display:'Iberdrola',sector:'energy',employees:'~45,000',revenue:'~€46,000M',
+    icon:'⚡',founded:1901,listed:true,
+    publicEvidence:{
+      privacy:{name:'Privacy Policy',score:4,max:5,found:true,detail:'Published and accessible policy, GDPR-updated though somewhat generic',types:['A-07','A-06']},
+      dpo:{name:'Published DPO',score:3,max:3,found:true,detail:'DPO with published contact channel on website',types:['E-03']},
+      cookies:{name:'Cookie compliance',score:2,max:3,found:true,detail:'Banner present, basic configuration options',types:['A-07']},
+      certs:{name:'Security certifications',score:3,max:4,found:true,detail:'ISO 27001 declared; cybersecurity section in sustainability report',types:['A-02','E-09']},
+      board:{name:'Published board governance',score:2,max:3,found:true,detail:'Cybersecurity mentioned in sustainability report and Board bylaws',types:['E-05','E-09']},
+      breach:{name:'Incident history',score:1,max:1,found:true,detail:'No significant public breaches (2021-2024)',types:['C-04']},
+      dora:{name:'DORA compliance statements',score:0,max:2,found:false,detail:'DORA does not apply',types:[]},
+    },
+    publicItems:['A-07','A-06','E-03','A-02','E-09','E-05','C-04'],
+    internalGaps:['Board minutes on cybersecurity in critical infrastructure (E-01)','SCADA/OT systems risk assessment (A-03, A-04)','Threat intelligence records for critical infrastructure (C-13)','Industrial technology supplier contracts (D-01, D-08)','IT/OT network segmentation configuration (B-05)','65+ additional evidence items only with MDVC Platform']},
+
+  'mercadona':{display:'Mercadona',sector:'retail',employees:'~100,000',revenue:'~€36,000M',
+    icon:'🛍️',founded:1977,listed:false,
+    publicEvidence:{
+      privacy:{name:'Privacy Policy',score:4,max:5,found:true,detail:'Accessible policy, GDPR-updated, covers app and website',types:['A-07','A-06']},
+      dpo:{name:'Published DPO',score:2,max:3,found:true,detail:'Privacy contact channel available; DPO not identified by name',types:['E-03']},
+      cookies:{name:'Cookie compliance',score:3,max:3,found:true,detail:'Full and accessible cookie management',types:['A-07']},
+      certs:{name:'Security certifications',score:1,max:4,found:true,detail:'No published security certifications. Private company, less transparency',types:[]},
+      board:{name:'Published board governance',score:1,max:3,found:true,detail:'No detailed public annual report. Mentions of digitalisation in press releases',types:['E-09']},
+      breach:{name:'Incident history',score:1,max:1,found:true,detail:'No publicly reported breaches',types:['C-04']},
+      dora:{name:'DORA compliance statements',score:0,max:2,found:false,detail:'DORA does not apply',types:[]},
+    },
+    publicItems:['A-07','A-06','E-03','E-09','C-04'],
+    internalGaps:['Virtually all internal evidence: Mercadona is a private company with no publication obligation','Internal security policies (A-01 to A-18)','Technical security records (B-01 to B-22)','Technology and logistics supplier contracts (D-01 to D-16)','Internal board governance (E-01 to E-09)','75+ evidence items only accessible with MDVC Platform']},
+
+  'game':{display:'Game',sector:'retail',employees:'~2,500',revenue:'~€600M',
+    icon:'🎮',founded:1991,listed:false,
+    publicEvidence:{
+      privacy:{name:'Privacy Policy',score:3,max:5,found:true,detail:'Policy present on website and app, updated but generic in several areas',types:['A-07','A-06']},
+      dpo:{name:'Published DPO',score:1,max:3,found:true,detail:'Privacy contact channel available; DPO not publicly identified',types:['E-03']},
+      cookies:{name:'Cookie compliance',score:2,max:3,found:true,detail:'Cookie banner present, basic options',types:['A-07']},
+      certs:{name:'Security certifications',score:0,max:4,found:false,detail:'No published security certifications',types:[]},
+      board:{name:'Published board governance',score:0,max:3,found:false,detail:'No public information on cybersecurity governance at management level',types:[]},
+      breach:{name:'Incident history',score:1,max:1,found:true,detail:'No publicly reported breaches (though a mid-sized company)',types:['C-04']},
+      dora:{name:'DORA compliance statements',score:0,max:2,found:false,detail:'DORA does not apply',types:[]},
+    },
+    publicItems:['A-07','A-06','E-03','C-04'],
+    internalGaps:['Formal security policy (A-01) — not published','DPO nominated internally (E-03) — not published','E-commerce systems risk assessment (A-03)','Technology supplier contract management (D-01, D-06)','E-commerce platform technical security (B-07, B-12, B-13)','Board cybersecurity governance (E-01 to E-08)','76+ evidence items only accessible with MDVC Platform']},
+
+  'inditex':{display:'Inditex / Zara',sector:'retail',employees:'~165,000',revenue:'~€35,000M',
+    icon:'👗',founded:1985,listed:true,
+    publicEvidence:{
+      privacy:{name:'Privacy Policy',score:4,max:5,found:true,detail:'Detailed regional policy, accessible, GDPR-updated',types:['A-07','A-06']},
+      dpo:{name:'Published DPO',score:2,max:3,found:true,detail:'Contact channel available; DPO not identified by name on website',types:['E-03']},
+      cookies:{name:'Cookie compliance',score:3,max:3,found:true,detail:'Banner and full preference management',types:['A-07']},
+      certs:{name:'Security certifications',score:2,max:4,found:true,detail:'Cybersecurity section in sustainability report; no specific published certifications',types:['E-09']},
+      board:{name:'Published board governance',score:2,max:3,found:true,detail:'Audit and Compliance Committee with mention of digital risks in annual report',types:['E-05','E-09']},
+      breach:{name:'Incident history',score:1,max:1,found:true,detail:'No significant breaches reported (2021-2024)',types:['C-04']},
+      dora:{name:'DORA compliance statements',score:0,max:2,found:false,detail:'DORA does not apply',types:[]},
+    },
+    publicItems:['A-07','A-06','E-03','E-09','E-05','C-04'],
+    internalGaps:['Board minutes on digital risks (E-01)','Board cybersecurity training (E-02)','Global supply chain risk assessment (D-08)','DPA contracts with manufacturing suppliers (D-06)','Incident records in digital supply chain (C-03)','70+ additional evidence items only with MDVC Platform']},
+
+  'mapfre':{display:'Mapfre',sector:'insurance',employees:'~35,000',revenue:'~€28,000M',
+    icon:'🏛️',founded:1933,listed:true,
+    publicEvidence:{
+      privacy:{name:'Privacy Policy',score:4,max:5,found:true,detail:'Detailed policy including health data processing (special category)',types:['A-07','A-06','A-16']},
+      dpo:{name:'Published DPO',score:3,max:3,found:true,detail:'DPO with published contact details on corporate website',types:['E-03']},
+      cookies:{name:'Cookie compliance',score:3,max:3,found:true,detail:'Full and accessible cookie management',types:['A-07']},
+      certs:{name:'Security certifications',score:3,max:4,found:true,detail:'ISO 27001 referenced; cybersecurity section in sustainability report',types:['A-02','D-14']},
+      board:{name:'Published board governance',score:2,max:3,found:true,detail:'Risk Committee with mention of cyber risks in annual report',types:['E-05','E-09']},
+      breach:{name:'Incident history',score:1,max:1,found:true,detail:'No significant breaches reported (2021-2024)',types:['C-04']},
+      dora:{name:'DORA compliance statements',score:1,max:2,found:true,detail:'Reference to DORA as insurance sector in annual report 2024',types:['D-02']},
+    },
+    publicItems:['A-07','A-06','A-16','E-03','A-02','D-14','E-05','E-09','C-04','D-02'],
+    internalGaps:['Health data risk assessments (DPIA) (A-03)','Internal Risk Committee minutes (E-01)','Reinsurer contracts (DPA and cybersecurity) (D-02, D-06)','Incident and claims records (C-03)','DORA TLPT and resilience tests (B-02)','64+ additional evidence items only with MDVC Platform']},
+
+  'repsol':{display:'Repsol',sector:'energy',employees:'~25,000',revenue:'~€55,000M',
+    icon:'⛽',founded:1987,listed:true,
+    publicEvidence:{
+      privacy:{name:'Privacy Policy',score:4,max:5,found:true,detail:'GDPR-updated policy, accessible on website',types:['A-07','A-06']},
+      dpo:{name:'Published DPO',score:2,max:3,found:true,detail:'Privacy channel available; DPO not identified by name',types:['E-03']},
+      cookies:{name:'Cookie compliance',score:2,max:3,found:true,detail:'Banner present with basic configuration',types:['A-07']},
+      certs:{name:'Security certifications',score:2,max:4,found:true,detail:'Cybersecurity section in sustainability report; no published certifications',types:['E-09']},
+      board:{name:'Published board governance',score:2,max:3,found:true,detail:'Audit and Control Committee with digital risks mentioned',types:['E-05']},
+      breach:{name:'Incident history',score:0,max:1,found:false,detail:'Confirmed ransomware attack in 2021 (Black Matter). Partial impact reported',types:['C-04']},
+      dora:{name:'DORA compliance statements',score:0,max:2,found:false,detail:'DORA does not apply',types:[]},
+    },
+    publicItems:['A-07','A-06','E-03','E-09','E-05'],
+    internalGaps:['Post-ransomware incident response plan (C-01, C-16)','OT/SCADA industrial systems risk assessment (A-03)','2021 ransomware incident management records (C-03, C-08, C-09)','Industrial cybersecurity supplier contracts (D-01)','IT/OT segmentation technical controls (B-05, B-16)','67+ additional evidence items only with MDVC Platform']},
+
+  'aena':{display:'AENA',sector:'transport',employees:'~15,000',revenue:'~€4,500M',
+    icon:'✈️',founded:1991,listed:true,
+    publicEvidence:{
+      privacy:{name:'Privacy Policy',score:4,max:5,found:true,detail:'Full GDPR policy, including video surveillance systems',types:['A-07','A-06']},
+      dpo:{name:'Published DPO',score:3,max:3,found:true,detail:'DPO published on website with official contact channel',types:['E-03']},
+      cookies:{name:'Cookie compliance',score:3,max:3,found:true,detail:'Full cookie management',types:['A-07']},
+      certs:{name:'Security certifications',score:3,max:4,found:true,detail:'ISO 27001 declared; cybersecurity section in annual report',types:['A-02','E-09']},
+      board:{name:'Published board governance',score:2,max:3,found:true,detail:'Audit Committee with ICT risks in annual report as a public company',types:['E-05','E-09']},
+      breach:{name:'Incident history',score:1,max:1,found:true,detail:'No significant breaches reported (2021-2024)',types:['C-04']},
+      dora:{name:'DORA compliance statements',score:0,max:2,found:false,detail:'DORA does not apply (transport sector)',types:[]},
+    },
+    publicItems:['A-07','A-06','E-03','A-02','E-09','E-05','C-04'],
+    internalGaps:['Air traffic management systems (critical infrastructure, restricted data)','Internal Cybersecurity Committee minutes (E-01)','Critical airport systems risk assessment (A-03)','Infrastructure technology supplier contracts (D-01, D-03)','67+ additional evidence items only with MDVC Platform']},
+
+  'hospital la paz':{display:'Hospital Universitario La Paz',sector:'healthcare',employees:'~7,000',revenue:'~€600M',
+    icon:'🏥',founded:1964,listed:false,
+    publicEvidence:{
+      privacy:{name:'Privacy Policy',score:3,max:5,found:true,detail:'Published privacy policy; health data (special category) mentioned',types:['A-07','A-06']},
+      dpo:{name:'Published DPO',score:3,max:3,found:true,detail:'DPO published as required by GDPR for public hospitals',types:['E-03']},
+      cookies:{name:'Cookie compliance',score:2,max:3,found:true,detail:'Cookie banner present',types:['A-07']},
+      certs:{name:'Security certifications',score:1,max:4,found:true,detail:'ENS referenced in institutional communications (public sector)',types:['A-02']},
+      board:{name:'Published board governance',score:1,max:3,found:true,detail:'No specific cybersecurity section in public documentation',types:[]},
+      breach:{name:'Incident history',score:0,max:1,found:false,detail:'Hospital referenced in reports of cyberattacks on Spanish health sector (2021-2023)',types:[]},
+      dora:{name:'DORA compliance statements',score:0,max:2,found:false,detail:'DORA does not apply',types:[]},
+    },
+    publicItems:['A-07','A-06','E-03','A-02'],
+    internalGaps:['Health data history (special category) — maximum GDPR protection','Mandatory DPIAs for health data processing (A-03)','Clinical system supplier contracts (HIS/RIS) (D-06, D-02)','Health data incident protocols (C-04, C-07)','ENS measures for hospital information systems (A-01 to A-18)','74+ additional evidence items only with MDVC Platform']},
+
+  'correos':{display:'Correos',sector:'public',employees:'~51,000',revenue:'~€2,500M',
+    icon:'📮',founded:1716,listed:false,
+    publicEvidence:{
+      privacy:{name:'Privacy Policy',score:4,max:5,found:true,detail:'Full GDPR policy; as a public entity includes specific lawful basis',types:['A-07','A-06']},
+      dpo:{name:'Published DPO',score:3,max:3,found:true,detail:'Mandatory DPO for public entities, published with contact channel',types:['E-03']},
+      cookies:{name:'Cookie compliance',score:3,max:3,found:true,detail:'Full and accessible cookie management',types:['A-07']},
+      certs:{name:'Security certifications',score:3,max:4,found:true,detail:'ENS certification declared; ISO 27001 in key processes',types:['A-02','D-14','A-18']},
+      board:{name:'Published board governance',score:2,max:3,found:true,detail:'Annual report with technology risk management section',types:['E-05','E-09']},
+      breach:{name:'Incident history',score:1,max:1,found:true,detail:'No significant breaches reported (2021-2024)',types:['C-04']},
+      dora:{name:'DORA compliance statements',score:0,max:2,found:false,detail:'DORA does not apply',types:[]},
+    },
+    publicItems:['A-07','A-06','E-03','A-02','D-14','A-18','E-05','E-09','C-04'],
+    internalGaps:['Full ENS Declaration of Conformity with all Annex II measures (A-01 to A-18)','ICT Security Committee minutes (E-01)','ENS categorisation of all information systems (A-05)','ICT supplier contracts under ENS (D-14, D-02)','Internal ENS audit records (A-18)','65+ additional evidence items only with MDVC Platform']},
+
+  'el corte ingles':{display:'El Corte Inglés',sector:'retail',employees:'~85,000',revenue:'~€14,000M',
+    icon:'🏬',founded:1940,listed:false,
+    publicEvidence:{
+      privacy:{name:'Privacy Policy',score:3,max:5,found:true,detail:'Policy present on website and app, covers loyalty programme',types:['A-07','A-06']},
+      dpo:{name:'Published DPO',score:2,max:3,found:true,detail:'Privacy channel available; DPO not identified by name',types:['E-03']},
+      cookies:{name:'Cookie compliance',score:2,max:3,found:true,detail:'Cookie banner with basic configuration',types:['A-07']},
+      certs:{name:'Security certifications',score:1,max:4,found:false,detail:'No published security certifications (private company)',types:[]},
+      board:{name:'Published board governance',score:1,max:3,found:false,detail:'No public annual report with cybersecurity section',types:[]},
+      breach:{name:'Incident history',score:1,max:1,found:true,detail:'No significant breaches publicly reported',types:['C-04']},
+      dora:{name:'DORA compliance statements',score:0,max:2,found:false,detail:'DORA does not apply',types:[]},
+    },
+    publicItems:['A-07','A-06','E-03','C-04'],
+    internalGaps:['Virtually all internal evidence: private company with no publication obligation','Security policies for the loyalty programme (A-07)','Technology and e-commerce platform contracts (D-02, D-06)','Loyalty card security management (B-07, B-12)','75+ additional evidence items only with MDVC Platform']},
+
+  'endesa':{display:'Endesa',sector:'energy',employees:'~10,000',revenue:'~€20,000M',
+    icon:'💡',founded:1944,listed:true,
+    publicEvidence:{
+      privacy:{name:'Privacy Policy',score:4,max:5,found:true,detail:'Full GDPR policy including Smart Meters and consumption data',types:['A-07','A-06']},
+      dpo:{name:'Published DPO',score:3,max:3,found:true,detail:'DPO published with contact channel on corporate website',types:['E-03']},
+      cookies:{name:'Cookie compliance',score:3,max:3,found:true,detail:'Full cookie management',types:['A-07']},
+      certs:{name:'Security certifications',score:2,max:4,found:true,detail:'Cybersecurity section in sustainability report',types:['E-09']},
+      board:{name:'Published board governance',score:2,max:3,found:true,detail:'Audit and Risk Committee with ICT risks in annual report',types:['E-05','E-09']},
+      breach:{name:'Incident history',score:1,max:1,found:true,detail:'No significant public breaches',types:['C-04']},
+      dora:{name:'DORA compliance statements',score:0,max:2,found:false,detail:'DORA does not apply',types:[]},
+    },
+    publicItems:['A-07','A-06','E-03','E-09','E-05','C-04'],
+    internalGaps:['Smart meter and consumption data risk assessment (A-03)','Distribution network IT/OT segmentation (B-05)','Network technology supplier contracts (D-01, D-08)','Cybersecurity Committee minutes (E-01)','67+ additional evidence items only with MDVC Platform']},
+};
+
+// ══════════════════════════════════════════════════════
+//  REQUIRED INTERNAL DATA (table)
+// ══════════════════════════════════════════════════════
+const DATA_REQUIREMENTS = [
+  {cat:'Policies & Governance',access:'int',example:'Security Policy, ISMS scope, Risk treatment plan',count:18},
+  {cat:'Technical Controls',access:'int',example:'Penetration test results, SIEM logs, firewall configurations, MFA certificates',count:22},
+  {cat:'Incident Records',access:'int',example:'Internal incident register, post-mortems, regulator notifications',count:17},
+  {cat:'Third-party Contracts',access:'semi',example:'Signed DPAs, supplier assessments, contracts with security clauses',count:16},
+  {cat:'Board Governance',access:'int',example:'Meeting minutes with cybersecurity agenda, executive training records',count:9},
+  {cat:'Privacy Policy (web)',access:'ext',example:'Text published on corporate website — already assessed in the public score',count:3},
+  {cat:'Published certifications',access:'ext',example:'ISO 27001, ENS, SOC 2 — externally verifiable',count:3},
+];
+
+// ══════════════════════════════════════════════════════
+//  SECTOR DETECTION LOGIC
+// ══════════════════════════════════════════════════════
+function detectSector(name) {
+  const n = name.toLowerCase();
+  if (/banco|bbva|santander|sabadell|caixabank|bankia|kutxa|ibercaja|unicaja|bankinter|ing |revolut|n26|openbank|evo banco|cajamar/.test(n)) return 'financial';
+  if (/mapfre|axa|allianz|zurich|generali|mutua|helvetia|santaluc|seguros|asegura|reaseguro/.test(n)) return 'insurance';
+  if (/hospital|clínica|clinica|salud|médico|medico|farmacia|quirón|quiron|sanitas|vithas|adeslas|asisa|povisa|ribera/.test(n)) return 'healthcare';
+  if (/iberdrola|endesa|repsol|naturgy|cepsa|bp |shell |acciona energ|enel|holaluz|factor energ|viesgo/.test(n)) return 'energy';
+  if (/telefon|vodafone|orange|movistar|jazztel|masmovil|digi |lowi|yoigo|euskaltel|telecable/.test(n)) return 'telecom';
+  if (/ministerio|gobierno|ayuntamiento|junta de|diputaci|consejería|consejeria|correos|aena|renfe|adif|sepe|agencia tributaria|hacienda/.test(n)) return 'public';
+  if (/aena|renfe|iberia|vueling|ryanair|dhl |ups |seur |mrw |nacex|logista|globalia/.test(n)) return 'aviation';
+  if (/puerto|port |maersk|msc |cma cgm|hapag|evergreen|cosco|naviera|armador|ferry|trasmediterr/.test(n)) return 'maritime';
+  if (/nuclear|enusa|tecnatom|csn |westinghouse|areva|framatome/.test(n)) return 'nuclear';
+  if (/pfizer|roche|novartis|astrazeneca|bayer|sanofi|gsk|lilly|abbvie|merck|almirall|ferrer|faes farma|laboratorio|farmac/.test(n)) return 'pharma';
+  if (/mercadona|inditex|zara|mango|corte ing|carrefour|lidl |aldi |dia ,|game |fnac|mediamarkt|ikea|decathlon|leroy|primark|amazon|el tenedor|glovo/.test(n)) return 'retail';
+  return null;
+}
+
+// ══════════════════════════════════════════════════════
+//  AUTOCOMPLETE
+// ══════════════════════════════════════════════════════
+const KNOWN = Object.entries(COMPANIES).map(([k,v])=>({key:k,display:v.display,sector:v.sector,icon:v.icon}));
+
+function onInput() {
+  const q = document.getElementById('companyInput').value.trim().toLowerCase();
+  const list = document.getElementById('autocompleteList');
+  if (!q || q.length < 2) { list.style.display='none'; return; }
+  const matches = KNOWN.filter(c => c.key.includes(q) || c.display.toLowerCase().includes(q));
+  if (!matches.length) { list.style.display='none'; return; }
+  list.innerHTML = matches.slice(0,8).map(c=>
+    `<div class="autocomplete-item" onclick="selectCompany('${c.key}')">
+      <span class="sector-icon">${c.icon}</span>
+      <div><div class="co-name">${c.display}</div>
+      <div class="co-sector">${SECTORS[c.sector].label}</div></div>
+     </div>`).join('');
+  list.style.display='block';
+}
+
+function onKeydown(e) {
+  if (e.key==='Enter') analyze();
+  if (e.key==='Escape') document.getElementById('autocompleteList').style.display='none';
+}
+
+function selectCompany(key) {
+  document.getElementById('companyInput').value = COMPANIES[key].display;
+  document.getElementById('autocompleteList').style.display='none';
+  runAnalysis(key, COMPANIES[key]);
+}
+
+// ══════════════════════════════════════════════════════
+//  ANALYZE ENTRY POINT
+// ══════════════════════════════════════════════════════
+function analyze() {
+  document.getElementById('autocompleteList').style.display='none';
+  const input = document.getElementById('companyInput').value.trim();
+  if (!input) return;
+
+  // Try exact match first
+  const exactKey = Object.keys(COMPANIES).find(k => k === input.toLowerCase() ||
+    COMPANIES[k].display.toLowerCase() === input.toLowerCase());
+  if (exactKey) { runAnalysis(exactKey, COMPANIES[exactKey]); return; }
+
+  // Try partial match
+  const partialKey = Object.keys(COMPANIES).find(k =>
+    k.includes(input.toLowerCase()) || COMPANIES[k].display.toLowerCase().includes(input.toLowerCase()));
+  if (partialKey) { runAnalysis(partialKey, COMPANIES[partialKey]); return; }
+
+  // Try sector detection for unknown company
+  const detectedSector = detectSector(input);
+  if (detectedSector) {
+    runGenericAnalysis(input, detectedSector);
+  } else {
+    showSectorSelector(input);
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  GENERIC ANALYSIS (sector known, company unknown)
+// ══════════════════════════════════════════════════════
+function runGenericAnalysis(name, sectorKey) {
+  const s = SECTORS[sectorKey];
+  const benchScore = s.benchScore;
+  const generic = {
+    display: name,
+    sector: sectorKey,
+    employees: 'Not determined',
+    revenue: 'Not determined',
+    icon: s.icon,
+    publicEvidence: {
+      privacy:{name:'Privacy Policy',score:Math.round(benchScore*0.25),max:5,found:true,
+        detail:'Estimated assessment based on sector average. Direct verification recommended.',types:['A-07','A-06']},
+      dpo:{name:'Published DPO',score:Math.round(benchScore*0.15),max:3,found:null,
+        detail:'No specific data. Companies in this sector typically publish a DPO.',types:['E-03']},
+      cookies:{name:'Cookie compliance',score:Math.round(benchScore*0.14),max:3,found:null,
+        detail:'Sector estimate. Presence of a cookie banner varies.',types:['A-07']},
+      certs:{name:'Security certifications',score:Math.round(benchScore*0.2),max:4,found:null,
+        detail:'Published certifications vary significantly by company.',types:['A-02']},
+      board:{name:'Published board governance',score:Math.round(benchScore*0.14),max:3,found:null,
+        detail:'Companies in this sector publish partial governance information on average.',types:['E-09']},
+      breach:{name:'Incident history',score:1,max:1,found:null,
+        detail:'No public breach information available for this company.',types:['C-04']},
+      dora:{name:'DORA compliance statements',score:sectorKey==='financial'||sectorKey==='insurance'?1:0,max:2,found:null,
+        detail:sectorKey==='financial'||sectorKey==='insurance'?'Estimate for financial sector.':'DORA does not apply in this sector.',types:['D-02']},
+    },
+    publicItems: sectorKey==='financial'?['A-07','A-06','E-03','A-02','E-09','C-04','D-02']:['A-07','A-06','E-03','C-04'],
+    internalGaps:[
+      'Internal security policies (A-01 to A-18)',
+      'Technical controls and tool evidence (B-01 to B-22)',
+      'Incident management records (C-01 to C-17)',
+      'Supplier contracts and assessments (D-01 to D-16)',
+      'Board and management governance (E-01 to E-09)',
+      '70+ evidence types only accessible with MDVC Platform',
+    ],
+    isGeneric: true,
+  };
+  runAnalysis(null, generic);
+}
+
+// ══════════════════════════════════════════════════════
+//  SECTOR SELECTOR
+// ══════════════════════════════════════════════════════
+function showSectorSelector(name) {
+  showState('sectorSelectState');
+  document.getElementById('unknownCompanyName').textContent = '"'+name+'"';
+  const grid = document.getElementById('sectorSelectorGrid');
+  grid.innerHTML = Object.entries(SECTORS).map(([k,s])=>
+    `<div class="sector-btn" onclick="runGenericAnalysis('${name}','${k}')">
+      <div class="si">${s.icon}</div>
+      <div class="sl">${s.label}</div>
+     </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════
+//  MAIN RENDER
+// ══════════════════════════════════════════════════════
+function runAnalysis(key, co) {
+  showState('loadingState');
+  setTimeout(()=>{ renderResults(co); showState('resultsState'); }, 900);
+}
+
+function renderResults(co) {
+  const s = SECTORS[co.sector];
+
+  // Profile
+  document.getElementById('r-icon').textContent = co.icon;
+  document.getElementById('r-name').textContent = co.display;
+  document.getElementById('r-meta').textContent =
+    (co.isGeneric ? 'Company not pre-configured — sector estimate' :
+    `Employees: ${co.employees}  ·  Revenue: ${co.revenue}`) +
+    (co.listed !== undefined ? (co.listed ? '  ·  Listed' : '  ·  Unlisted') : '');
+  document.getElementById('r-sector-badge').textContent = s.icon+' '+s.label;
+  document.getElementById('r-sector-note').textContent = s.note;
+
+  // Regulations
+  const regList = document.getElementById('r-reg-list');
+  regList.innerHTML = s.regs.map(r=>
+    `<div class="reg-item ${r.cls}">
+      <span class="reg-icon">${r.icon}</span>
+      <div><strong>${r.text}</strong><div style="font-size:.74rem;margin-top:2px;opacity:.85;">${r.sub}</div></div>
+     </div>`).join('');
+  if (co.isGeneric) {
+    regList.innerHTML += `<div class="reg-item note">
+      <span class="reg-icon">⚠️</span>
+      <div>Analysis based on sector estimate. For a specific company, verify size, activity and NIS2 Art. 3 thresholds.</div>
+     </div>`;
+  }
+
+  // Additional sector regulations warning
+  const addRegsContainer = document.getElementById('r-additional-regs-wrap');
+  if (s.additionalRegs && s.additionalRegs.length > 0) {
+    addRegsContainer.style.display = 'block';
+    document.getElementById('r-additional-regs').innerHTML = s.additionalRegs.map(r=>
+      `<div class="reg-item" style="background:#fff7ed;color:#7c2d12;border:1px solid #fed7aa;margin-bottom:6px;">
+        <span class="reg-icon">${r.icon}</span>
+        <div><strong>${r.text}</strong><div style="font-size:.74rem;margin-top:2px;opacity:.85;">${r.sub}</div></div>
+       </div>`).join('') +
+      `<div style="margin-top:10px;padding:10px 12px;background:#fff7ed;border-radius:8px;font-size:.78rem;color:#7c2d12;border:1px solid #fed7aa;">
+        <strong>MDVC Platform v1.0 scope:</strong> The platform covers the cyber dimension (GDPR + NIS2 + DORA + ENS). The additional sector-specific regulation indicated above requires specialised modules planned for future versions of the product.
+       </div>`;
+  } else {
+    addRegsContainer.style.display = 'none';
+  }
+
+  // Score calculation
+  const evObj = co.publicEvidence;
+  let totalScore=0, totalMax=0;
+  Object.values(evObj).forEach(e=>{ totalScore+=e.score; totalMax+=e.max; });
+  const pct = Math.round((totalScore/totalMax)*20); // max 20% of 100
+
+  // Gauge
+  document.getElementById('r-score-pct').textContent = pct+'%';
+  const circumference = 2*Math.PI*62;
+  const offset = circumference*(1-pct/100);
+  const arc = document.getElementById('gaugeArc');
+  arc.style.transition='stroke-dashoffset 1s ease';
+  setTimeout(()=>{ arc.style.strokeDashoffset = offset; },100);
+  const gaugeColor = pct>=15?'#3949AB':pct>=10?'#F57F17':'#b91c1c';
+  arc.style.stroke = gaugeColor;
+  document.getElementById('r-score-pct').style.color = gaugeColor;
+  document.getElementById('r-gauge-subtitle').innerHTML =
+    `<strong>${pct}%</strong> of total compliance is assessable from public sources.<br>
+     The remaining <strong>${100-pct}%</strong> requires access to internal evidence.`;
+
+  // Evidence bars
+  const ebarsEl = document.getElementById('r-ebars');
+  ebarsEl.innerHTML = Object.values(evObj).map(e=>{
+    const barPct = Math.round((e.score/e.max)*100);
+    const color = e.found===false?'#b91c1c':e.found===null?'#F57F17':'#3949AB';
+    const icon = e.found===false?'❌':e.found===null?'⚠️':'✅';
+    return `<div class="ebar">
+      <div class="ebar-top">
+        <span class="ebar-name">${icon} ${e.name}</span>
+        <span class="ebar-score">${e.score}/${e.max}</span>
+      </div>
+      <div class="ebar-bg"><div class="ebar-fill" style="width:${barPct}%;background:${color}"></div></div>
+      <div class="${e.found===false?'ebar-missing':'ebar-found'}">${e.detail}</div>
+    </div>`;
+  }).join('');
+
+  // Gap - public found
+  const pubEl = document.getElementById('r-public-found');
+  const evTypes = {
+    'A-07':'Data Protection Policy', 'A-06':'Records of Processing Activities',
+    'E-03':'DPO Appointment', 'A-02':'ISMS / ISO 27001 Certification',
+    'D-14':'Supplier certifications', 'E-09':'Cybersecurity Strategy',
+    'E-05':'Risk Report to Board', 'E-04':'Governance Framework Approval',
+    'C-04':'GDPR Breach Notification', 'D-02':'ICT Contract Review',
+    'D-03':'Critical ICT Supplier Register', 'A-18':'Annual ENS Review',
+    'A-16':'Data Retention Policy', 'E-01':'Board Cybersecurity Minutes',
+  };
+  const uniquePublic = [...new Set(co.publicItems)].slice(0,12);
+  pubEl.innerHTML = uniquePublic.map(id=>
+    `<div class="gap-item found"><div class="dot"></div>${id}: ${evTypes[id]||id}</div>`).join('');
+  pubEl.innerHTML += `<div style="margin-top:8px;font-size:.72rem;color:var(--green);">
+    <strong>${uniquePublic.length} of 82</strong> evidence items publicly visible</div>`;
+
+  // Gap - internal needed
+  const intEl = document.getElementById('r-internal-needed');
+  intEl.innerHTML = co.internalGaps.map(g=>
+    `<div class="gap-item missing"><div class="dot"></div>${g}</div>`).join('');
+
+  // 82 dots
+  const dotsEl = document.getElementById('r-dots');
+  const allTypes = [
+    ...Array.from({length:18},(_,i)=>`A-${String(i+1).padStart(2,'0')}`),
+    ...Array.from({length:22},(_,i)=>`B-${String(i+1).padStart(2,'0')}`),
+    ...Array.from({length:17},(_,i)=>`C-${String(i+1).padStart(2,'0')}`),
+    ...Array.from({length:16},(_,i)=>`D-${String(i+1).padStart(2,'0')}`),
+    ...Array.from({length:9 },(_,i)=>`E-${String(i+1).padStart(2,'0')}`),
+  ];
+  const publicSet = new Set(co.publicItems);
+  const partialTypes = new Set(['A-02','D-14','E-09']);
+  dotsEl.innerHTML = allTypes.map(id=>{
+    const cls = publicSet.has(id)?'public-found':partialTypes.has(id)?'partial':'internal';
+    const domColor = {'A':'#3949AB','B':'#00695C','C':'#F57F17','D':'#7c3aed','E':'#be185d'}[id[0]];
+    return `<div class="ev-dot ${cls}" style="${cls==='internal'?'':'border:2px solid '+domColor}"
+      data-tip="${id}" title="${id}: ${cls==='public-found'?'Publicly visible':cls==='partial'?'Partially assessable':'Internal access only (MDVC Platform)'}"></div>`;
+  }).join('');
+  const pubCount = [...publicSet].length;
+  document.getElementById('r-dots-summary').textContent =
+    `${pubCount} public · ${allTypes.length-pubCount} internal`;
+
+  // CTA section
+  document.getElementById('r-public-pct2').textContent = pct+'%';
+  const potMin = s.potential[0], potMax = s.potential[1];
+  document.getElementById('r-potential-range').textContent = `${potMin}–${potMax}%`;
+  document.getElementById('r-pot-fill').style.width = potMax+'%';
+  document.getElementById('r-pot-fill').style.transition = 'width 1.2s ease';
+  document.getElementById('r-pot-pct').textContent = `${potMin}–${potMax}% estimated with full platform`;
+
+  const ctaItems = [
+    {icon:'📋',text:`Management of <strong>82 evidence types</strong> organised by MDVC domain`},
+    {icon:'🤖',text:`<strong>Hybrid scoring</strong>: deterministic rules + XGBoost/SHAP for quality`},
+    {icon:'🏛️',text:`<strong>Board report</strong> ready to present to the governing body (NIS2 Art. 20)`},
+    {icon:'🔗',text:`<strong>Full traceability</strong>: each score linked to its evidence and owner`},
+    {icon:'⚖️',text:`Coverage <strong>GDPR + NIS2 + DORA + ENS</strong> in one integrated platform`},
+    {icon:'💶',text:`<strong>MDVC-Lite</strong> for SMEs from €500/month. Enterprise from €10,000/year`},
+  ];
+  document.getElementById('r-cta-grid').innerHTML = ctaItems.map(i=>
+    `<div class="cta-item"><span class="ci">${i.icon}</span><span>${i.text}</span></div>`).join('');
+
+  // Data requirements table
+  const tbody = document.getElementById('r-data-table');
+  tbody.innerHTML = DATA_REQUIREMENTS.map(r=>{
+    const [cls,lbl] = r.access==='ext'?['tag-ext','Public']
+      :r.access==='semi'?['tag-semi','Semi-public']
+      :['tag-int','Internal'];
+    return `<tr>
+      <td><strong>${r.cat}</strong></td>
+      <td><span class="tag ${cls}">${lbl}</span></td>
+      <td style="font-size:.76rem;color:var(--gray);">${r.example}</td>
+      <td style="text-align:center;font-weight:700;color:var(--navy);">${r.count}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════
+//  STATE MANAGER
+// ══════════════════════════════════════════════════════
+function showState(id) {
+  ['initialState','sectorSelectState','loadingState','resultsState'].forEach(s=>{
+    document.getElementById(s).style.display = s===id?'block':'none';
+  });
+}
+document.addEventListener('click', e=>{
+  if (!e.target.closest('.search-wrap'))
+    document.getElementById('autocompleteList').style.display='none';
+});
+</script>
+</body>
+</html>

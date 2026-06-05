@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MDVC — Diligence Scoring Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:        #0F1E3D;
+    --navy-mid:    #1A2F5E;
+    --blue:        #2563EB;
+    --blue-light:  #EFF6FF;
+    --green:       #059669;
+    --green-light: #ECFDF5;
+    --amber:       #D97706;
+    --amber-light: #FFFBEB;
+    --red:         #DC2626;
+    --red-light:   #FEF2F2;
+    --gray-50:     #F9FAFB;
+    --gray-100:    #F3F4F6;
+    --gray-200:    #E5E7EB;
+    --gray-300:    #D1D5DB;
+    --gray-400:    #9CA3AF;
+    --gray-500:    #6B7280;
+    --gray-600:    #4B5563;
+    --gray-700:    #374151;
+    --gray-800:    #1F2937;
+    --gray-900:    #111827;
+    --shadow-sm:   0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow:      0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    --shadow-md:   0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg:   0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --radius:      8px;
+    --radius-lg:   12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-900);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─────────────────────────────────────────── */
+  .header {
+    background: var(--navy);
+    height: 60px;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 32px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .logo-mark {
+    width: 32px; height: 32px;
+    background: var(--blue);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; color: white;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text {
+    font-size: 15px; font-weight: 700; color: white; letter-spacing: -0.3px;
+  }
+  .logo-sub {
+    font-size: 10px; font-weight: 400; color: rgba(255,255,255,0.4);
+    letter-spacing: 0.5px; text-transform: uppercase;
+  }
+
+  .header-nav { display: flex; gap: 2px; margin-left: 8px; }
+
+  .header-nav a {
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    font-size: 13px; font-weight: 500;
+    padding: 6px 12px; border-radius: 6px;
+    transition: all 0.15s; cursor: pointer;
+  }
+  .header-nav a:hover  { color: white; background: rgba(255,255,255,0.07); }
+  .header-nav a.active { color: white; background: rgba(255,255,255,0.11); }
+
+  .header-right {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .org-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px; padding: 4px 12px 4px 8px;
+  }
+  .org-avatar {
+    width: 22px; height: 22px;
+    background: #3B82F6; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: white;
+  }
+  .org-name { font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.85); }
+
+  .btn-export {
+    background: var(--blue); color: white; border: none;
+    border-radius: 6px; padding: 7px 14px;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+    letter-spacing: 0.1px; transition: background 0.15s;
+    white-space: nowrap;
+  }
+  .btn-export:hover { background: #1D4ED8; }
+
+  /* ─── FILTER BAR ──────────────────────────────────────── */
+  .filter-bar {
+    background: white;
+    border-bottom: 1px solid var(--gray-200);
+    padding: 0 24px; height: 52px;
+    display: flex; align-items: center; gap: 14px;
+  }
+
+  .filter-label {
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--gray-400); flex-shrink: 0;
+  }
+
+  .filter-select {
+    height: 32px;
+    border: 1px solid var(--gray-200);
+    border-radius: 6px; padding: 0 26px 0 10px;
+    font-family: inherit; font-size: 12px; font-weight: 500;
+    color: var(--gray-700); background: white;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239CA3AF' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    -webkit-appearance: none;
+    cursor: pointer; transition: border-color 0.15s;
+  }
+  .filter-select:hover  { border-color: var(--gray-400); }
+  .filter-select:focus  { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+  .filter-divider { width: 1px; height: 20px; background: var(--gray-200); flex-shrink: 0; }
+
+  .filter-meta {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 20px;
+    font-size: 12px; color: var(--gray-400); flex-shrink: 0;
+  }
+  .filter-meta strong { color: var(--gray-700); }
+
+  /* ─── MAIN ────────────────────────────────────────────── */
+  .main { padding: 24px; max-width: 1440px; margin: 0 auto; }
+
+  /* ─── HERO GRID ───────────────────────────────────────── */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 300px 1fr 220px;
+    gap: 16px; margin-bottom: 24px;
+  }
+
+  .card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Gauge card */
+  .gauge-card {
+    padding: 28px 24px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+
+  .gauge-wrap {
+    position: relative; width: 160px; height: 160px;
+    margin-bottom: 18px;
+  }
+  .gauge-svg { transform: rotate(-90deg); display: block; }
+
+  .gauge-inner {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .gauge-score-num {
+    font-size: 42px; font-weight: 800;
+    color: var(--gray-900); letter-spacing: -2px; line-height: 1;
+  }
+  .gauge-score-denom {
+    font-size: 14px; font-weight: 400; color: var(--gray-400);
+  }
+  .gauge-score-label {
+    font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--gray-400); margin-top: 3px;
+  }
+
+  .overall-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 13px; border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+    background: #FEF3C7; color: #92400E;
+    margin-bottom: 10px;
+  }
+  .overall-badge .dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #D97706;
+  }
+
+  .gauge-disclaimer {
+    font-size: 11px; color: var(--gray-400);
+    text-align: center; line-height: 1.6;
+    max-width: 240px;
+  }
+
+  /* Domain mini-bars card */
+  .mini-bar-card { padding: 22px 26px; }
+
+  .card-section-title {
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--gray-400); margin-bottom: 16px;
+  }
+
+  .mini-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .mini-row:last-child { margin-bottom: 0; }
+
+  .mini-name {
+    font-size: 12px; font-weight: 500;
+    color: var(--gray-700); width: 215px; flex-shrink: 0;
+  }
+  .mini-bar-track {
+    flex: 1; height: 6px; background: var(--gray-100);
+    border-radius: 3px; overflow: hidden;
+  }
+  .mini-bar-fill { height: 100%; border-radius: 3px; }
+
+  .fill-green  { background: #10B981; }
+  .fill-amber  { background: #F59E0B; }
+  .fill-red    { background: #EF4444; }
+
+  .mini-score {
+    font-size: 12px; font-weight: 700;
+    color: var(--gray-800); width: 28px; text-align: right;
+    flex-shrink: 0;
+  }
+
+  .mini-badge {
+    font-size: 10px; font-weight: 600;
+    padding: 2px 8px; border-radius: 10px;
+    width: 86px; text-align: center; flex-shrink: 0;
+  }
+  .badge-adequate  { background: #FEF3C7; color: #92400E; }
+  .badge-partial   { background: #FEE2E2; color: #991B1B; }
+  .badge-compliant { background: #D1FAE5; color: #065F46; }
+
+  /* Meta card */
+  .meta-card { padding: 22px 20px; }
+
+  .meta-row { margin-bottom: 12px; }
+  .meta-key {
+    font-size: 11px; color: var(--gray-400); font-weight: 500;
+    margin-bottom: 2px;
+  }
+  .meta-val {
+    font-size: 12px; font-weight: 600; color: var(--gray-800);
+  }
+  .meta-sep {
+    height: 1px; background: var(--gray-100);
+    margin: 10px 0;
+  }
+  .conf-bar-track {
+    height: 4px; background: var(--gray-100);
+    border-radius: 2px; margin-top: 5px; overflow: hidden;
+  }
+  .conf-bar-fill {
+    height: 100%; background: var(--blue);
+    border-radius: 2px; width: 78%;
+  }
+
+  /* ─── SECTION HEADER ──────────────────────────────────── */
+  .section-hdr {
+    display: flex; align-items: baseline; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .section-hdr-title {
+    font-size: 15px; font-weight: 700;
+    color: var(--gray-900); letter-spacing: -0.3px;
+  }
+  .section-hdr-sub {
+    font-size: 12px; color: var(--gray-400); font-weight: 400;
+  }
+
+  /* ─── DOMAIN CARDS GRID ───────────────────────────────── */
+  .domain-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px; margin-bottom: 6px;
+  }
+
+  .domain-card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 18px; cursor: pointer;
+    transition: all 0.18s; box-shadow: var(--shadow-sm);
+    position: relative; overflow: hidden;
+  }
+  .domain-card:hover {
+    border-color: var(--blue);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+  .domain-card.active {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1), var(--shadow-md);
+  }
+
+  .card-accent {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px; border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .accent-green { background: #10B981; }
+  .accent-amber { background: #F59E0B; }
+
+  .d-icon {
+    width: 34px; height: 34px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; margin-bottom: 10px;
+  }
+  .icon-blue  { background: #EFF6FF; }
+  .icon-amber { background: #FFFBEB; }
+  .icon-green { background: #ECFDF5; }
+  .icon-red   { background: #FEF2F2; }
+
+  .d-num {
+    font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--gray-400); margin-bottom: 3px;
+  }
+  .d-name {
+    font-size: 12px; font-weight: 600;
+    color: var(--gray-800); line-height: 1.4; margin-bottom: 12px;
+  }
+
+  .d-score-row {
+    display: flex; align-items: baseline; gap: 3px; margin-bottom: 7px;
+  }
+  .d-score-big {
+    font-size: 30px; font-weight: 800;
+    letter-spacing: -1.5px; line-height: 1;
+  }
+  .d-score-max { font-size: 13px; font-weight: 400; color: var(--gray-400); }
+
+  .score-green { color: #059669; }
+  .score-amber { color: #D97706; }
+  .score-red   { color: #DC2626; }
+
+  .d-status {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 10px;
+    font-size: 10px; font-weight: 600; margin-bottom: 10px;
+  }
+  .d-status .sdot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+  .d-progress-track {
+    height: 4px; background: var(--gray-100);
+    border-radius: 2px; overflow: hidden; margin-bottom: 12px;
+  }
+  .d-progress-fill { height: 100%; border-radius: 2px; }
+
+  .d-desc {
+    font-size: 11.5px; color: var(--gray-500); line-height: 1.6;
+    border-top: 1px solid var(--gray-100); padding-top: 10px;
+  }
+
+  .d-expand {
+    font-size: 11px; color: var(--blue); font-weight: 500;
+    margin-top: 8px; display: flex; align-items: center; gap: 3px;
+  }
+
+  /* ─── INLINE DETAIL PANEL ─────────────────────────────── */
+  .detail-panel {
+    display: none;
+    background: white;
+    border: 1px solid var(--blue);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    margin-top: 4px; margin-bottom: 6px;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.07), var(--shadow-md);
+    position: relative;
+  }
+  .detail-panel.active { display: block; }
+
+  .dp-header {
+    display: flex; align-items: center;
+    justify-content: space-between; margin-bottom: 16px;
+  }
+  .dp-title { font-size: 13px; font-weight: 700; color: var(--gray-900); }
+  .dp-close {
+    background: none; border: none; cursor: pointer;
+    color: var(--gray-400); font-size: 18px; line-height: 1;
+    padding: 0; transition: color 0.15s; font-family: inherit;
+  }
+  .dp-close:hover { color: var(--gray-600); }
+
+  .dp-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;
+  }
+
+  .dp-col-title {
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--gray-400); padding-bottom: 8px;
+    border-bottom: 1px solid var(--gray-100); margin-bottom: 10px;
+  }
+
+  .dp-item {
+    display: flex; align-items: flex-start; gap: 7px;
+    font-size: 12px; color: var(--gray-700);
+    line-height: 1.5; margin-bottom: 7px;
+  }
+  .dp-item:last-child { margin-bottom: 0; }
+
+  .ic-ok   { color: #10B981; font-size: 13px; flex-shrink: 0; margin-top: 1px; }
+  .ic-warn { color: #F59E0B; font-size: 13px; flex-shrink: 0; margin-top: 1px; }
+  .ic-bad  { color: #EF4444; font-size: 13px; flex-shrink: 0; margin-top: 1px; }
+  .ic-act  { color: var(--blue); font-size: 13px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ─── TABS SECTION ────────────────────────────────────── */
+  .tabs-section {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    margin-top: 20px;
+  }
+
+  .tabs-bar {
+    display: flex; border-bottom: 1px solid var(--gray-200);
+    background: var(--gray-50); padding: 0 20px;
+  }
+
+  .tab-btn {
+    padding: 14px 14px; font-size: 13px; font-weight: 500;
+    color: var(--gray-500); border: none; background: none;
+    cursor: pointer; border-bottom: 2px solid transparent;
+    margin-bottom: -1px; font-family: inherit;
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 6px;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--gray-700); }
+  .tab-btn.active {
+    color: var(--blue); border-bottom-color: var(--blue);
+    font-weight: 600;
+  }
+
+  .tab-pill {
+    background: var(--gray-200); color: var(--gray-600);
+    border-radius: 10px; padding: 1px 7px;
+    font-size: 10px; font-weight: 700;
+  }
+  .tab-pill.on { background: #DBEAFE; color: var(--blue); }
+
+  .tab-pane { display: none; padding: 24px; }
+  .tab-pane.active { display: block; }
+
+  /* ─── EVIDENCE TABLE ──────────────────────────────────── */
+  .ev-table {
+    width: 100%; border-collapse: collapse;
+  }
+  .ev-table th {
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--gray-400); text-align: left;
+    padding: 8px 12px; border-bottom: 1px solid var(--gray-200);
+    background: var(--gray-50);
+  }
+  .ev-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 12px; vertical-align: top;
+  }
+  .ev-table tr:last-child td { border-bottom: none; }
+  .ev-table tr:hover td { background: var(--gray-50); }
+
+  .ev-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 10px;
+    font-size: 10px; font-weight: 600;
+  }
+  .ev-ok      { background: #D1FAE5; color: #065F46; }
+  .ev-partial { background: #FEF3C7; color: #92400E; }
+  .ev-missing { background: #FEE2E2; color: #991B1B; }
+
+  /* ─── GAP CARDS ───────────────────────────────────────── */
+  .gap-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+
+  .gap-card {
+    border: 1px solid var(--gray-200);
+    border-left-width: 3px;
+    border-radius: var(--radius); padding: 14px 16px;
+  }
+  .gap-card.crit   { border-left-color: #DC2626; }
+  .gap-card.high   { border-left-color: #F59E0B; }
+  .gap-card.medium { border-left-color: #3B82F6; }
+
+  .gap-domain {
+    font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--gray-400); margin-bottom: 4px;
+  }
+  .gap-title { font-size: 13px; font-weight: 600; color: var(--gray-900); margin-bottom: 4px; }
+  .gap-desc  { font-size: 12px; color: var(--gray-500); line-height: 1.55; }
+  .gap-sev {
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.4px;
+    margin-top: 8px; display: block;
+  }
+  .sev-crit   { color: #DC2626; }
+  .sev-high   { color: #D97706; }
+  .sev-medium { color: #2563EB; }
+
+  /* ─── ACTION LIST ─────────────────────────────────────── */
+  .action-list { display: flex; flex-direction: column; gap: 11px; }
+
+  .action-item {
+    display: flex; gap: 14px;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius); padding: 14px 16px;
+    transition: border-color 0.15s;
+  }
+  .action-item:hover { border-color: var(--gray-300); }
+
+  .action-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+  }
+  .num-red   { background: #FEE2E2; color: #DC2626; }
+  .num-amber { background: #FEF3C7; color: #D97706; }
+  .num-blue  { background: #DBEAFE; color: #2563EB; }
+
+  .action-body { flex: 1; }
+  .action-title { font-size: 13px; font-weight: 600; color: var(--gray-900); margin-bottom: 4px; }
+  .action-desc  { font-size: 12px; color: var(--gray-500); line-height: 1.6; margin-bottom: 8px; }
+
+  .action-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .action-tag {
+    font-size: 10px; font-weight: 600;
+    padding: 2px 7px; border-radius: 4px;
+    background: var(--gray-100); color: var(--gray-600);
+  }
+
+  .action-meta {
+    display: flex; flex-direction: column;
+    align-items: flex-end; gap: 5px; flex-shrink: 0;
+  }
+  .priority-badge {
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.4px;
+    padding: 3px 8px; border-radius: 4px;
+  }
+  .pr-crit   { background: #FEE2E2; color: #DC2626; }
+  .pr-high   { background: #FEF3C7; color: #D97706; }
+  .pr-medium { background: #EFF6FF; color: #2563EB; }
+  .action-deadline { font-size: 11px; color: var(--gray-400); }
+
+  /* ─── BOARD SUMMARY ───────────────────────────────────── */
+  .board-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .board-box {
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius); padding: 16px 20px;
+  }
+  .board-box-full { grid-column: 1 / -1; }
+
+  .board-box-title {
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--gray-400); margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .board-narrative {
+    font-size: 12.5px; color: var(--gray-700); line-height: 1.85;
+  }
+  .board-narrative strong { color: var(--gray-900); font-weight: 600; }
+
+  .board-findings { display: flex; flex-direction: column; gap: 8px; }
+  .bfind {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 12px; color: var(--gray-700); line-height: 1.5;
+  }
+  .bdot {
+    width: 6px; height: 6px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 5px;
+  }
+  .bdot-green { background: #10B981; }
+  .bdot-amber { background: #F59E0B; }
+  .bdot-red   { background: #EF4444; }
+
+  .advisory-box {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    font-size: 12px; color: #92400E;
+    display: flex; gap: 8px; align-items: flex-start;
+    line-height: 1.6;
+  }
+
+  /* ─── FOOTER ──────────────────────────────────────────── */
+  .footer {
+    margin-top: 28px; padding: 16px 0 8px;
+    border-top: 1px solid var(--gray-200);
+    display: flex; align-items: flex-start;
+    justify-content: space-between;
+    font-size: 11px; color: var(--gray-400); gap: 24px;
+  }
+  .footer-disc { max-width: 580px; line-height: 1.6; }
+  .footer-right { text-align: right; flex-shrink: 0; line-height: 1.8; }
+
+  /* ─── RISK EXPOSURE OVERVIEW ─────────────────────────── */
+  .risk-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px; margin-bottom: 22px;
+  }
+  .risk-card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-top: 3px solid transparent;
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .risk-card.risk-high   { border-top-color: #DC2626; }
+  .risk-card.risk-medium { border-top-color: #F59E0B; }
+  .risk-card.risk-low    { border-top-color: #10B981; }
+
+  .risk-card-icon  { font-size: 18px; margin-bottom: 8px; display: block; }
+  .risk-card-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; color: var(--gray-400); margin-bottom: 4px;
+  }
+  .risk-card-title {
+    font-size: 13px; font-weight: 700; color: var(--gray-900);
+    margin-bottom: 6px; line-height: 1.3;
+  }
+  .risk-card-desc {
+    font-size: 11.5px; color: var(--gray-500); line-height: 1.55; margin-bottom: 12px;
+  }
+  .risk-sev-row { display: flex; align-items: center; gap: 8px; }
+  .risk-sev-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.4px; padding: 2px 8px; border-radius: 4px; flex-shrink: 0;
+  }
+  .sev-label-high   { background: #FEE2E2; color: #DC2626; }
+  .sev-label-medium { background: #FEF3C7; color: #D97706; }
+  .sev-label-low    { background: #D1FAE5; color: #065F46; }
+  .risk-sev-track {
+    flex: 1; height: 4px; background: var(--gray-100);
+    border-radius: 2px; overflow: hidden;
+  }
+  .risk-sev-fill { height: 100%; border-radius: 2px; }
+  .risk-high   .risk-sev-fill { background: #EF4444; width: 88%; }
+  .risk-medium .risk-sev-fill { background: #F59E0B; width: 52%; }
+  .risk-low    .risk-sev-fill { background: #10B981; width: 22%; }
+
+  /* ─── SCORE DERIVATION PANEL ──────────────────────────── */
+  .score-method-wrap { margin-bottom: 20px; }
+
+  .score-method-toggle {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: white; border: 1px solid var(--gray-200);
+    border-radius: var(--radius); padding: 9px 16px;
+    font-family: inherit; font-size: 12px; font-weight: 600;
+    color: var(--gray-600); cursor: pointer; transition: all 0.15s;
+  }
+  .score-method-toggle:hover { border-color: var(--blue); color: var(--blue); }
+  .score-method-toggle .arrow { font-size: 10px; transition: transform 0.2s; }
+  .score-method-toggle.open   { border-radius: var(--radius) var(--radius) 0 0; }
+  .score-method-toggle.open .arrow { transform: rotate(180deg); }
+
+  .score-method-body {
+    display: none; background: white;
+    border: 1px solid var(--gray-200); border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 18px 20px 20px;
+  }
+  .score-method-body.visible { display: block; }
+
+  .method-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 14px;
+  }
+  .method-step-num   { font-size: 10px; font-weight: 700; color: var(--blue); letter-spacing: 0.4px; text-transform: uppercase; margin-bottom: 4px; }
+  .method-step-title { font-size: 12px; font-weight: 600; color: var(--gray-800); line-height: 1.35; margin-bottom: 3px; }
+  .method-step-desc  { font-size: 11px; color: var(--gray-400); line-height: 1.5; }
+
+  .method-disclaimer {
+    font-size: 11px; color: var(--gray-400); border-top: 1px solid var(--gray-100);
+    padding-top: 10px; line-height: 1.65;
+  }
+  .method-disclaimer strong { color: var(--gray-600); }
+
+  /* ─── SCORE EXPLAINABILITY PANEL ─────────────────────── */
+  .explain-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    grid-template-rows: auto auto;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .explain-right-col { display: flex; flex-direction: column; gap: 16px; }
+  .hitl-card { grid-column: 1 / -1; }
+
+  .explain-card, .explain-sm-card { padding: 20px; }
+
+  .explain-card-header {
+    display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;
+  }
+  .explain-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .explain-card-title { font-size: 13px; font-weight: 700; color: var(--gray-900); letter-spacing: -0.2px; }
+  .explain-card-sub   { font-size: 11px; color: var(--gray-400); margin-top: 2px; line-height: 1.4; }
+
+  /* Driver bars */
+  .driver-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+  .driver-row  { display: flex; flex-direction: column; gap: 5px; }
+  .driver-info { display: flex; justify-content: space-between; align-items: baseline; }
+  .driver-label  { font-size: 12px; font-weight: 500; color: var(--gray-800); }
+  .driver-domain { font-size: 10px; color: var(--gray-400); font-weight: 500; }
+  .driver-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .driver-bar {
+    height: 6px; border-radius: 3px; flex: 1 1 auto;
+    max-width: calc(100% - 60px);
+    transition: width 0.4s ease;
+  }
+  .db-positive { background: #059669; }
+  .db-negative { background: #DC2626; }
+  .db-neutral  { background: #D97706; }
+  .driver-val  { font-size: 11px; font-weight: 700; width: 52px; text-align: right; flex-shrink: 0; }
+  .driver-val.pos { color: #059669; }
+  .driver-val.neg { color: #DC2626; }
+  .driver-val.neu { color: #D97706; }
+
+  .explain-note {
+    font-size: 10.5px; color: var(--gray-400); line-height: 1.55;
+    border-top: 1px solid var(--gray-100); padding-top: 10px;
+  }
+
+  /* Confidence */
+  .conf-row { display: flex; align-items: center; gap: 10px; margin: 12px 0 8px; }
+  .conf-meter {
+    flex: 1; height: 8px; background: var(--gray-100); border-radius: 4px; overflow: hidden;
+  }
+  .conf-fill { height: 100%; background: var(--amber); border-radius: 4px; }
+  .conf-pct { font-size: 13px; font-weight: 700; color: var(--gray-800); min-width: 36px; text-align: right; }
+  .conf-level-badge {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600; margin-bottom: 4px;
+  }
+  .conf-medium { background: var(--amber-light); color: var(--amber); }
+  .conf-high   { background: var(--green-light); color: var(--green); }
+  .conf-low    { background: var(--red-light);   color: var(--red); }
+
+  /* Threshold list */
+  .threshold-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 0; }
+  .thr-item { display: flex; align-items: flex-start; gap: 8px; font-size: 11.5px; color: var(--gray-700); line-height: 1.45; }
+  .thr-dot  { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .thr-red   { background: #DC2626; }
+  .thr-amber { background: #D97706; }
+  .thr-green { background: #059669; }
+
+  /* HITL table */
+  .hitl-card { padding: 20px; }
+  .hitl-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px; margin-bottom: 16px;
+  }
+  .hitl-header-left { display: flex; align-items: flex-start; gap: 12px; }
+  .hitl-summary-badges { display: flex; gap: 8px; flex-shrink: 0; align-items: center; }
+  .hitl-badge {
+    padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+  }
+  .hb-approved { background: var(--green-light); color: var(--green); }
+  .hb-pending  { background: var(--amber-light); color: var(--amber); }
+  .hb-override { background: #EDE9FE; color: #7C3AED; }
+
+  .hitl-table { border: 1px solid var(--gray-200); border-radius: var(--radius); overflow: hidden; margin-bottom: 12px; }
+  .hitl-row {
+    display: grid;
+    grid-template-columns: 2.2fr 1fr 1fr 1fr 2fr;
+    gap: 0; border-bottom: 1px solid var(--gray-100);
+  }
+  .hitl-row:last-child { border-bottom: none; }
+  .hitl-row > span {
+    padding: 9px 12px; font-size: 11.5px; color: var(--gray-700);
+    border-right: 1px solid var(--gray-100);
+    display: flex; align-items: center;
+  }
+  .hitl-row > span:last-child { border-right: none; }
+  .hitl-head { background: var(--gray-50); }
+  .hitl-head > span { font-size: 10px; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.4px; }
+  .hitl-item-name { font-weight: 500; color: var(--gray-900) !important; }
+  .hitl-score { font-size: 11px !important; color: var(--gray-500) !important; }
+  .hitl-verdict { font-weight: 600 !important; font-size: 11px !important; }
+  .hv-approved { color: var(--green) !important; }
+  .hv-pending  { color: var(--amber) !important; }
+  .hv-override { color: #7C3AED !important; }
+  .hitl-status { font-size: 11px !important; font-weight: 600 !important; }
+  .hs-approved { color: var(--green) !important; }
+  .hs-pending  { color: var(--amber) !important; }
+  .hs-override { color: #7C3AED !important; }
+  .hitl-reviewer { font-size: 10.5px !important; color: var(--gray-400) !important; }
+
+  .hitl-footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    background: #FFFBEB; border: 1px solid #FDE68A; border-radius: var(--radius);
+    padding: 10px 14px;
+  }
+  .hitl-footer-note { font-size: 11.5px; color: #92400E; font-weight: 500; }
+  .hitl-cta {
+    background: var(--blue); color: white; border: none; border-radius: 6px;
+    padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+    white-space: nowrap; transition: background 0.15s;
+  }
+  .hitl-cta:hover { background: #1D4ED8; }
+
+  /* ─── RESPONSIVE ──────────────────────────────────────── */
+  @media (max-width: 1280px) {
+    .domain-grid { grid-template-columns: repeat(3, 1fr); }
+    .hero-grid   { grid-template-columns: 1fr 1fr; }
+    .meta-card   { display: none; }
+  }
+  @media (max-width: 1100px) {
+    .risk-cards-grid { grid-template-columns: repeat(2, 1fr); }
+    .method-grid     { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 900px) {
+    .domain-grid     { grid-template-columns: repeat(2, 1fr); }
+    .dp-grid         { grid-template-columns: 1fr; }
+    .gap-grid        { grid-template-columns: 1fr; }
+    .board-grid      { grid-template-columns: 1fr; }
+    .risk-cards-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ─── WORKFLOW PROGRESS BAR ────────────────────── */
+  .wf-bar {
+    background: #fff;
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 0 24px;
+    height: 44px;
+    position: sticky;
+    top: 60px;
+    z-index: 90;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .wf-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 20px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--gray-400);
+    text-decoration: none;
+    border-radius: 6px;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .wf-step:hover { color: var(--gray-700); background: var(--gray-100); }
+  .wf-step.active { color: var(--blue); font-weight: 600; }
+  .wf-step.done   { color: var(--green); }
+  .wf-num {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    background: var(--gray-200);
+    color: var(--gray-500);
+    flex-shrink: 0;
+  }
+  .wf-step.active .wf-num { background: var(--blue); color: white; }
+  .wf-step.done   .wf-num { background: var(--green); color: white; }
+  .wf-arrow {
+    color: var(--gray-300);
+    font-size: 14px;
+    padding: 0 4px;
+    user-select: none;
+  }
+  .wf-label { white-space: nowrap; }
+
+</style>
+</head>
+<body>
+<div style="height:5px;background:#00695C;width:100%;position:fixed;top:0;left:0;z-index:1000;"></div>
+<div class="wf-bar">
+  <a class="wf-step done" href="platform-screens.html"><span class="wf-num">✓</span><span class="wf-label">Evidence Intake &amp; Mapping</span></a>
+  <span class="wf-arrow">›</span>
+  <a class="wf-step active" href="platform-screens.html"><span class="wf-num">2</span><span class="wf-label">Diligence Scoring Dashboard</span></a>
+  <span class="wf-arrow">›</span>
+  <a class="wf-step" href="platform-screens.html"><span class="wf-num">3</span><span class="wf-label">Board Governance Report</span></a>
+</div>
+<!-- ════════════════════════════════════ HEADER ══ -->
+<header class="header">
+  <a class="header-logo" href="platform-screens.html">
+    <div class="logo-mark">M</div>
+    <div>
+      <div class="logo-text">MDVC Platform</div>
+      <div class="logo-sub">Verifiable Cyber Diligence</div>
+    </div>
+  </a>
+    <nav class="header-nav"><a href="index.html" style="font-size:.78rem;opacity:.8;">&larr; Hub</a>
+    <a class="active" href="platform-screens.html">Dashboard</a>
+    <a href="platform-screens.html">Evidence Intake</a>
+    <a href="platform-screens.html">Board Report</a>
+  </nav>
+  <div class="header-right">
+    <div class="org-chip">
+      <div class="org-avatar">AC</div>
+      <span class="org-name">Acme Corp S.A.</span>
+    </div>
+    <button class="btn-export"
+      onclick="alert('Board Report export — Prototype note:\nThis button is illustrative. In the full system, it would generate a formatted PDF board summary from the current assessment data.')">
+      ↓ Export Board Report
+    </button>
+  </div>
+</header>
+
+<!-- ════════════════════════════════ FILTER BAR ══ -->
+<div class="filter-bar">
+  <span class="filter-label">Filters</span>
+
+  <select class="filter-select">
+    <option>Organization: Acme Corp S.A.</option>
+    <option>Organization: Beta Industries Ltd.</option>
+    <option>Organization: Gamma Holdings S.L.</option>
+  </select>
+
+  <select class="filter-select">
+    <option>Assessment: v2.4 — Apr 2026 (Current)</option>
+    <option>Assessment: v2.3 — Jan 2026</option>
+    <option>Assessment: v2.2 — Oct 2025</option>
+  </select>
+
+  <select class="filter-select">
+    <option>Framework: MDVC v2.1 + NIS2 + GDPR</option>
+    <option>Framework: MDVC v2.1 + ISO 27001</option>
+    <option>Framework: MDVC v2.1 only</option>
+  </select>
+
+  <div class="filter-divider"></div>
+
+  <select class="filter-select">
+    <option>Profile: Mid-size Enterprise (250–1,000)</option>
+    <option>Profile: Large Enterprise (1,000+)</option>
+    <option>Profile: SME (&lt;250 employees)</option>
+    <option>Profile: Public Sector</option>
+  </select>
+
+  <div class="filter-meta">
+    <span>Last assessment: <strong>22 Apr 2026</strong></span>
+    <span>Next review: <strong>22 Jul 2026</strong></span>
+  </div>
+</div>
+
+<!-- ═════════════════════════════════════ MAIN ══ -->
+<main class="main">
+
+  <!-- ── RISK EXPOSURE OVERVIEW ── -->
+  <div class="section-hdr">
+    <span class="section-hdr-title">Current Risk Exposure</span>
+    <span class="section-hdr-sub">Four areas where governance gaps create immediate organisational exposure — based on this assessment cycle</span>
+  </div>
+
+  <div class="risk-cards-grid">
+
+    <div class="risk-card risk-high">
+      <span class="risk-card-icon">⚖️</span>
+      <div class="risk-card-label">Regulatory Exposure</div>
+      <div class="risk-card-title">Compliance gaps under NIS2 and GDPR</div>
+      <div class="risk-card-desc">Missing evidence on supply chain risk, incident notification timelines, and outstanding DPIAs creates verifiable non-compliance exposure under current EU regulations.</div>
+      <div class="risk-sev-row">
+        <span class="risk-sev-label sev-label-high">High</span>
+        <div class="risk-sev-track"><div class="risk-sev-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="risk-card risk-high">
+      <span class="risk-card-icon">📂</span>
+      <div class="risk-card-label">Evidentiary Weakness</div>
+      <div class="risk-card-title">Limited audit-readiness across key domains</div>
+      <div class="risk-card-desc">Key artefacts are absent, undated, or decentralised. Without a structured evidence repository and access audit trail, the organisation cannot adequately demonstrate governance to regulators or auditors.</div>
+      <div class="risk-sev-row">
+        <span class="risk-sev-label sev-label-high">High</span>
+        <div class="risk-sev-track"><div class="risk-sev-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="risk-card risk-medium">
+      <span class="risk-card-icon">🚨</span>
+      <div class="risk-card-label">Incident Readiness</div>
+      <div class="risk-card-title">Response plan in place, notification gaps remain</div>
+      <div class="risk-card-desc">The incident response plan is tested and operational. However, NIS2-required notification timelines are not formally codified, and post-incident reviews are not yet documented consistently.</div>
+      <div class="risk-sev-row">
+        <span class="risk-sev-label sev-label-medium">Moderate</span>
+        <div class="risk-sev-track"><div class="risk-sev-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="risk-card risk-high">
+      <span class="risk-card-icon">🔗</span>
+      <div class="risk-card-label">Supplier &amp; Third-Party Exposure</div>
+      <div class="risk-card-title">Supply chain risk covers primary vendors only</div>
+      <div class="risk-card-desc">Vendor risk assessments do not extend beyond tier 1 suppliers. Indirect dependencies in tiers 2 and 3 are unassessed, creating exposure that is both operationally significant and non-compliant with NIS2 Art. 21(2)(d).</div>
+      <div class="risk-sev-row">
+        <span class="risk-sev-label sev-label-high">High</span>
+        <div class="risk-sev-track"><div class="risk-sev-fill"></div></div>
+      </div>
+    </div>
+
+  </div><!-- /risk-cards-grid -->
+
+  <!-- ── HERO ── -->
+  <div class="hero-grid">
+
+    <!-- Overall score gauge -->
+    <div class="card gauge-card">
+      <div class="gauge-wrap">
+        <!-- SVG Circular gauge — circumference = 2π×65 ≈ 408.4; score 71 → offset = 408.4×(1−0.71) ≈ 118.4 -->
+        <svg class="gauge-svg" width="160" height="160" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="65" fill="none" stroke="#F3F4F6" stroke-width="10"/>
+          <circle cx="80" cy="80" r="65" fill="none" stroke="#F59E0B" stroke-width="10"
+            stroke-dasharray="408.4" stroke-dashoffset="118.4" stroke-linecap="round"/>
+        </svg>
+        <div class="gauge-inner">
+          <div class="gauge-score-num">71</div>
+          <div class="gauge-score-denom">/100</div>
+          <div class="gauge-score-label">MDVC Score</div>
+        </div>
+      </div>
+      <div class="overall-badge">
+        <div class="dot"></div>
+        Adequate — Review Recommended
+      </div>
+      <p class="gauge-disclaimer">
+        This score is a structured governance assessment indicator. It does not constitute legal certification or regulatory compliance determination.
+      </p>
+    </div>
+
+    <!-- Domain mini-bar breakdown -->
+    <div class="card mini-bar-card">
+      <div class="card-section-title">Domain Score Breakdown</div>
+
+      <div class="mini-row">
+        <span class="mini-name">Governance &amp; Direct Oversight</span>
+        <div class="mini-bar-track">
+          <div class="mini-bar-fill fill-green" style="width:78%"></div>
+        </div>
+        <span class="mini-score">78</span>
+        <span class="mini-badge badge-adequate">Adequate</span>
+      </div>
+
+      <div class="mini-row">
+        <span class="mini-name">Risk Management &amp; Prevention</span>
+        <div class="mini-bar-track">
+          <div class="mini-bar-fill fill-amber" style="width:64%"></div>
+        </div>
+        <span class="mini-score">64</span>
+        <span class="mini-badge badge-partial">Partial</span>
+      </div>
+
+      <div class="mini-row">
+        <span class="mini-name">Incident Preparedness &amp; Response</span>
+        <div class="mini-bar-track">
+          <div class="mini-bar-fill fill-green" style="width:74%"></div>
+        </div>
+        <span class="mini-score">74</span>
+        <span class="mini-badge badge-adequate">Adequate</span>
+      </div>
+
+      <div class="mini-row">
+        <span class="mini-name">Documentation &amp; Evidentiary Capacity</span>
+        <div class="mini-bar-track">
+          <div class="mini-bar-fill fill-amber" style="width:61%"></div>
+        </div>
+        <span class="mini-score">61</span>
+        <span class="mini-badge badge-partial">Partial</span>
+      </div>
+
+      <div class="mini-row">
+        <span class="mini-name">Review &amp; Continuous Improvement</span>
+        <div class="mini-bar-track">
+          <div class="mini-bar-fill fill-green" style="width:76%"></div>
+        </div>
+        <span class="mini-score">76</span>
+        <span class="mini-badge badge-adequate">Adequate</span>
+      </div>
+    </div>
+
+    <!-- Assessment metadata -->
+    <div class="card meta-card">
+      <div class="card-section-title">Assessment Details</div>
+      <div class="meta-row">
+        <div class="meta-key">Framework</div>
+        <div class="meta-val">MDVC v2.1 / NIS2 / GDPR</div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-key">Assessment version</div>
+        <div class="meta-val">v2.4 — April 2026</div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-key">Organization profile</div>
+        <div class="meta-val">Mid-size Enterprise</div>
+      </div>
+      <div class="meta-sep"></div>
+      <div class="meta-row">
+        <div class="meta-key">Evidence items reviewed</div>
+        <div class="meta-val">47 of 58 applicable</div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-key">Coverage confidence</div>
+        <div class="meta-val">78%</div>
+        <div class="conf-bar-track">
+          <div class="conf-bar-fill"></div>
+        </div>
+      </div>
+      <div class="meta-sep"></div>
+      <div class="meta-row">
+        <div class="meta-key">Assessor</div>
+        <div class="meta-val">Internal + AI-assisted</div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-key">Next mandatory review</div>
+        <div class="meta-val">22 Jul 2026</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SCORE DERIVATION ── -->
+  <div class="score-method-wrap">
+    <button class="score-method-toggle" onclick="toggleMethod(this)">
+      <span>ℹ How the score is derived</span>
+      <span class="arrow">▾</span>
+    </button>
+    <div class="score-method-body" id="scoreMethodBody">
+      <div class="method-grid">
+        <div>
+          <div class="method-step-num">Step 1</div>
+          <div class="method-step-title">Evidence collection</div>
+          <div class="method-step-desc">The organisation submits governance documents, policies, and records mapped to 58 defined evidence criteria.</div>
+        </div>
+        <div>
+          <div class="method-step-num">Step 2</div>
+          <div class="method-step-title">Domain mapping</div>
+          <div class="method-step-desc">Each evidence item is assigned to one of five governance domains — from oversight to continuous improvement.</div>
+        </div>
+        <div>
+          <div class="method-step-num">Step 3</div>
+          <div class="method-step-title">Coverage assessment</div>
+          <div class="method-step-desc">Each item is reviewed and classified as Covered, Partial, or Missing. Partial and missing items reduce the domain score proportionally.</div>
+        </div>
+        <div>
+          <div class="method-step-num">Step 4</div>
+          <div class="method-step-title">Domain scoring</div>
+          <div class="method-step-desc">Each domain receives a score from 0 to 100 reflecting the quality and completeness of evidence submitted.</div>
+        </div>
+        <div>
+          <div class="method-step-num">Step 5</div>
+          <div class="method-step-title">Overall score</div>
+          <div class="method-step-desc">The global score is a weighted composite of the five domain scores, adjusted for evidence coverage confidence.</div>
+        </div>
+      </div>
+      <div class="method-disclaimer">
+        <strong>Important:</strong> This score is a structured, interpretive governance assessment. It reflects the evidence reviewed in this assessment cycle only. It is not an automated calculation and does not constitute a legal opinion, external audit, or regulatory certification. Score tiers — Compliant, Adequate, Partial, Deficient — are classification thresholds designed to support governance decision-making, not to determine legal liability.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SCORE EXPLAINABILITY PANEL ── -->
+  <div class="section-hdr">
+    <span class="section-hdr-title">Score Explainability</span>
+    <span class="section-hdr-sub">AI-assisted scoring logic · SHAP feature attribution · Human-in-the-Loop review status</span>
+  </div>
+
+  <div class="explain-grid">
+
+    <!-- Top evidence drivers -->
+    <div class="card explain-card">
+      <div class="explain-card-header">
+        <span class="explain-icon">📊</span>
+        <div>
+          <div class="explain-card-title">Top Evidence Score Drivers</div>
+          <div class="explain-card-sub">SHAP feature attribution — most impactful evidence items on overall score</div>
+        </div>
+      </div>
+      <div class="driver-list">
+        <div class="driver-row">
+          <div class="driver-info">
+            <span class="driver-label">Governance &amp; Oversight — Board Policy</span>
+            <span class="driver-domain">Domain A · Covered</span>
+          </div>
+          <div class="driver-bar-wrap">
+            <div class="driver-bar db-positive" style="width:82%"></div>
+            <span class="driver-val pos">+8.2 pts</span>
+          </div>
+        </div>
+        <div class="driver-row">
+          <div class="driver-info">
+            <span class="driver-label">Risk Management — Missing DPIA Register</span>
+            <span class="driver-domain">Domain B · Absent</span>
+          </div>
+          <div class="driver-bar-wrap">
+            <div class="driver-bar db-negative" style="width:74%"></div>
+            <span class="driver-val neg">−7.4 pts</span>
+          </div>
+        </div>
+        <div class="driver-row">
+          <div class="driver-info">
+            <span class="driver-label">Documentation — RoPA completeness</span>
+            <span class="driver-domain">Domain D · Partial</span>
+          </div>
+          <div class="driver-bar-wrap">
+            <div class="driver-bar db-neutral" style="width:55%"></div>
+            <span class="driver-val neu">−3.1 pts</span>
+          </div>
+        </div>
+        <div class="driver-row">
+          <div class="driver-info">
+            <span class="driver-label">Incident Response — Notification procedure</span>
+            <span class="driver-domain">Domain C · Partial</span>
+          </div>
+          <div class="driver-bar-wrap">
+            <div class="driver-bar db-neutral" style="width:40%"></div>
+            <span class="driver-val neu">−2.5 pts</span>
+          </div>
+        </div>
+      </div>
+      <div class="explain-note">
+        Attribution computed via SHAP (SHapley Additive exPlanations) on the ML quality layer. Deterministic rules-based component is independently auditable in the evidence ledger.
+      </div>
+    </div>
+
+    <!-- Confidence + below threshold -->
+    <div class="explain-right-col">
+
+      <!-- Confidence level -->
+      <div class="card explain-sm-card">
+        <div class="explain-card-header">
+          <span class="explain-icon">🎯</span>
+          <div>
+            <div class="explain-card-title">Assessment Confidence</div>
+            <div class="explain-card-sub">Evidence coverage ratio across 5 domains</div>
+          </div>
+        </div>
+        <div class="conf-row">
+          <div class="conf-meter">
+            <div class="conf-fill" style="width:68%"></div>
+          </div>
+          <span class="conf-pct">68%</span>
+        </div>
+        <div class="conf-level-badge conf-medium">Medium Confidence</div>
+        <p class="explain-note" style="margin-top:10px;">
+          Coverage is medium: 34 of 50 expected evidence items were submitted. Domains B and D have the highest evidence gap ratio, reducing scoring certainty.
+        </p>
+      </div>
+
+      <!-- Below threshold -->
+      <div class="card explain-sm-card">
+        <div class="explain-card-header">
+          <span class="explain-icon">⚠️</span>
+          <div>
+            <div class="explain-card-title">Why Domain B is Below Threshold</div>
+            <div class="explain-card-sub">Risk Management · Score: 58 / threshold: 70</div>
+          </div>
+        </div>
+        <div class="threshold-list">
+          <div class="thr-item">
+            <span class="thr-dot thr-red"></span>
+            <span>DPIA register absent — mandatory evidence type (GDPR Art. 35)</span>
+          </div>
+          <div class="thr-item">
+            <span class="thr-dot thr-amber"></span>
+            <span>Risk assessment is 14 months old — exceeds 12-month validity period</span>
+          </div>
+          <div class="thr-item">
+            <span class="thr-dot thr-amber"></span>
+            <span>Supply chain risk assessment covers tier 1 only (NIS2 Art. 21.2.d)</span>
+          </div>
+        </div>
+        <div class="explain-note" style="margin-top:10px;">Resolving the DPIA gap alone would raise Domain B to approximately 68/100. Full remediation would bring it to ≥70.</div>
+      </div>
+
+    </div><!-- /explain-right-col -->
+
+    <!-- HITL review status — full width -->
+    <div class="card hitl-card">
+      <div class="hitl-header">
+        <div class="hitl-header-left">
+          <span class="explain-icon">👁️</span>
+          <div>
+            <div class="explain-card-title">Human-in-the-Loop (HITL) Review Status</div>
+            <div class="explain-card-sub">All material score deviations require human review before governance action — this is a non-negotiable design constraint</div>
+          </div>
+        </div>
+        <div class="hitl-summary-badges">
+          <span class="hitl-badge hb-approved">3 Approved</span>
+          <span class="hitl-badge hb-pending">2 Pending Review</span>
+          <span class="hitl-badge hb-override">1 Overridden</span>
+        </div>
+      </div>
+      <div class="hitl-table">
+        <div class="hitl-row hitl-head">
+          <span>Evidence Item</span><span>ML Score</span><span>Analyst Verdict</span><span>Status</span><span>Reviewer</span>
+        </div>
+        <div class="hitl-row">
+          <span class="hitl-item-name">ISO 27001 Certificate (2024)</span>
+          <span class="hitl-score">94 / High conf.</span>
+          <span class="hitl-verdict hv-approved">Accepted</span>
+          <span class="hitl-status hs-approved">✓ Approved</span>
+          <span class="hitl-reviewer">M. García — 2025-04-12</span>
+        </div>
+        <div class="hitl-row">
+          <span class="hitl-item-name">Vendor Risk Assessment — TechCorp</span>
+          <span class="hitl-score">61 / Med. conf.</span>
+          <span class="hitl-verdict hv-pending">Pending</span>
+          <span class="hitl-status hs-pending">⏳ Under Review</span>
+          <span class="hitl-reviewer">Unassigned</span>
+        </div>
+        <div class="hitl-row">
+          <span class="hitl-item-name">Incident Response Plan v3.1</span>
+          <span class="hitl-score">88 / High conf.</span>
+          <span class="hitl-verdict hv-approved">Accepted</span>
+          <span class="hitl-status hs-approved">✓ Approved</span>
+          <span class="hitl-reviewer">A. López — 2025-04-08</span>
+        </div>
+        <div class="hitl-row">
+          <span class="hitl-item-name">BCP Test Results Q1-2025</span>
+          <span class="hitl-score">52 / Low conf.</span>
+          <span class="hitl-verdict hv-pending">Pending</span>
+          <span class="hitl-status hs-pending">⏳ Under Review</span>
+          <span class="hitl-reviewer">Unassigned</span>
+        </div>
+        <div class="hitl-row">
+          <span class="hitl-item-name">Privacy Notice (website, v4.2)</span>
+          <span class="hitl-score">79 / High conf.</span>
+          <span class="hitl-verdict hv-override">Downgraded</span>
+          <span class="hitl-status hs-override">↩ Overridden</span>
+          <span class="hitl-reviewer">M. García — 2025-04-14 · Missing DORA annex</span>
+        </div>
+      </div>
+      <div class="hitl-footer">
+        <span class="hitl-footer-note">⚠️ 2 items pending HITL review — overall score is provisional until review is complete. Governance action on affected domains is blocked.</span>
+        <button class="hitl-cta" onclick="alert('HITL Review Console — opens full review workflow')">Open HITL Review Console →</button>
+      </div>
+    </div>
+
+  </div><!-- /explain-grid -->
+
+  <!-- ── DOMAIN CARDS ── -->
+  <div class="section-hdr">
+    <span class="section-hdr-title">Domain Assessment</span>
+    <span class="section-hdr-sub">5 domains · select a card to inspect the evidence detail</span>
+  </div>
+
+  <div class="domain-grid" id="domainGrid">
+
+    <!-- D01 -->
+    <div class="domain-card" onclick="toggleDomain(0)" id="dc-0">
+      <div class="card-accent accent-green"></div>
+      <div class="d-icon icon-blue">🏛️</div>
+      <div class="d-num">Domain 01</div>
+      <div class="d-name">Governance &amp; Direct Oversight</div>
+      <div class="d-score-row">
+        <span class="d-score-big score-green">78</span>
+        <span class="d-score-max">/100</span>
+      </div>
+      <div class="d-status badge-adequate"><span class="sdot"></span>Adequate</div>
+      <div class="d-progress-track">
+        <div class="d-progress-fill fill-green" style="width:78%"></div>
+      </div>
+      <div class="d-desc">Board-level policy and CISO role are in place. Key gaps: no formal risk appetite statement; board training is incomplete.</div>
+      <div class="d-expand">▾ View evidence detail</div>
+    </div>
+
+    <!-- D02 -->
+    <div class="domain-card" onclick="toggleDomain(1)" id="dc-1">
+      <div class="card-accent accent-amber"></div>
+      <div class="d-icon icon-amber">⚠️</div>
+      <div class="d-num">Domain 02</div>
+      <div class="d-name">Risk Management &amp; Prevention</div>
+      <div class="d-score-row">
+        <span class="d-score-big score-amber">64</span>
+        <span class="d-score-max">/100</span>
+      </div>
+      <div class="d-status badge-partial"><span class="sdot"></span>Partial</div>
+      <div class="d-progress-track">
+        <div class="d-progress-fill fill-amber" style="width:64%"></div>
+      </div>
+      <div class="d-desc">Risk register and penetration testing are in place. Supply chain tiers 2–3 are unassessed. Asset classification by criticality is missing.</div>
+      <div class="d-expand">▾ View evidence detail</div>
+    </div>
+
+    <!-- D03 -->
+    <div class="domain-card" onclick="toggleDomain(2)" id="dc-2">
+      <div class="card-accent accent-green"></div>
+      <div class="d-icon icon-blue">🛡️</div>
+      <div class="d-num">Domain 03</div>
+      <div class="d-name">Incident Preparedness &amp; Response</div>
+      <div class="d-score-row">
+        <span class="d-score-big score-green">74</span>
+        <span class="d-score-max">/100</span>
+      </div>
+      <div class="d-status badge-adequate"><span class="sdot"></span>Adequate</div>
+      <div class="d-progress-track">
+        <div class="d-progress-fill fill-green" style="width:74%"></div>
+      </div>
+      <div class="d-desc">Response plan tested and team assigned. NIS2 notification timelines (24h/72h) not yet explicitly codified. BCP untested in 18 months.</div>
+      <div class="d-expand">▾ View evidence detail</div>
+    </div>
+
+    <!-- D04 -->
+    <div class="domain-card" onclick="toggleDomain(3)" id="dc-3">
+      <div class="card-accent accent-amber"></div>
+      <div class="d-icon icon-red">📋</div>
+      <div class="d-num">Domain 04</div>
+      <div class="d-name">Documentation &amp; Evidentiary Capacity</div>
+      <div class="d-score-row">
+        <span class="d-score-big score-amber">61</span>
+        <span class="d-score-max">/100</span>
+      </div>
+      <div class="d-status badge-partial"><span class="sdot"></span>Partial</div>
+      <div class="d-progress-track">
+        <div class="d-progress-fill fill-amber" style="width:61%"></div>
+      </div>
+      <div class="d-desc">RoPA and data protection policy are current. No central evidence repository. Privileged access audit trail is absent — the most significant gap in this domain.</div>
+      <div class="d-expand">▾ View evidence detail</div>
+    </div>
+
+    <!-- D05 -->
+    <div class="domain-card" onclick="toggleDomain(4)" id="dc-4">
+      <div class="card-accent accent-green"></div>
+      <div class="d-icon icon-green">🔄</div>
+      <div class="d-num">Domain 05</div>
+      <div class="d-name">Review &amp; Continuous Improvement</div>
+      <div class="d-score-row">
+        <span class="d-score-big score-green">76</span>
+        <span class="d-score-max">/100</span>
+      </div>
+      <div class="d-status badge-adequate"><span class="sdot"></span>Adequate</div>
+      <div class="d-progress-track">
+        <div class="d-progress-fill fill-green" style="width:76%"></div>
+      </div>
+      <div class="d-desc">Annual audit and KPI tracking are active. No formal maturity model baseline has been established. Improvement roadmap exists but lacks assigned owners.</div>
+      <div class="d-expand">▾ View evidence detail</div>
+    </div>
+
+  </div><!-- /domain-grid -->
+
+  <!-- ── DOMAIN DETAIL PANELS (inline) ── -->
+
+  <!-- D01 detail -->
+  <div class="detail-panel" id="dp-0">
+    <div class="dp-header">
+      <span class="dp-title">Domain 01 — Governance &amp; Direct Oversight · Evidence Detail</span>
+      <button class="dp-close" onclick="toggleDomain(0)">✕</button>
+    </div>
+    <div class="dp-grid">
+      <div>
+        <div class="dp-col-title">✔ Evidence Covered</div>
+        <div class="dp-item"><span class="ic-ok">✓</span>Cybersecurity policy (approved and in force, Q1 2025)</div>
+        <div class="dp-item"><span class="ic-ok">✓</span>CISO appointment with board-level reporting line</div>
+        <div class="dp-item"><span class="ic-ok">✓</span>Board-approved cybersecurity budget allocation</div>
+        <div class="dp-item"><span class="ic-ok">✓</span>Roles and responsibilities matrix (RACI) — documented</div>
+        <div class="dp-item"><span class="ic-warn">⚠</span>Board member cybersecurity training records (partial — 3 of 7)</div>
+      </div>
+      <div>
+        <div class="dp-col-title">✗ Missing or Weak Evidence</div>
+        <div class="dp-item"><span class="ic-bad">✗</span>Formal board-level cyber risk appetite statement</div>
+        <div class="dp-item"><span class="ic-bad">✗</span>Board minutes evidencing regular cyber risk discussion</div>
+        <div class="dp-item"><span class="ic-warn">⚠</span>Annual governance review report (last version outdated — 2024)</div>
+      </div>
+      <div>
+        <div class="dp-col-title">→ Recommended Actions</div>
+        <div class="dp-item"><span class="ic-act">→</span>Draft and approve a formal cyber risk appetite statement at board level (MDVC §3.1)</div>
+        <div class="dp-item"><span class="ic-act">→</span>Add cybersecurity as standing agenda item in board minutes</div>
+        <div class="dp-item"><span class="ic-act">→</span>Schedule mandatory board cybersecurity training before Q3 2026 (NIS2 Art. 20(2))</div>
+        <div class="dp-item"><span class="ic-act">→</span>Update annual governance review report for current cycle</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- D02 detail -->
+  <div class="detail-panel" id="dp-1">
+    <div class="dp-header">
+      <span class="dp-title">Domain 02 — Risk Management &amp; Prevention · Evidence Detail</span>
+      <button class="dp-close" onclick="toggleDomain(1)">✕</button>
+    </div>
+    <div class="dp-grid">
+      <div>
+        <div class="dp-col-title">✔ Evidence Covered</div>
+        <div class="dp-item"><span class="ic-ok">✓</span>Corporate risk register — updated Feb 2026, cyber risks integrated</div>
+        <div class="dp-item"><span class="ic-ok">✓</span>Vulnerability scanning — quarterly cadence, automated</div>
+        <div class="dp-item"><span class="ic-ok">✓</span>External penetration test report (Nov 2025), remediation tracked</div>
+        <div class="dp-item"><span class="ic-warn">⚠</span>Third-party vendor risk questionnaires (tier 1 vendors only)</div>
+      </div>
+      <div>
+        <div class="dp-col-title">✗ Missing or Weak Evidence</div>
+        <div class="dp-item"><span class="ic-bad">✗</span>Supply chain risk assessment — tiers 2 and 3 not evaluated</div>
+        <div class="dp-item"><span class="ic-bad">✗</span>Asset inventory classified by criticality level</div>
+        <div class="dp-item"><span class="ic-bad">✗</span>Documented preventive control review cycle</div>
+        <div class="dp-item"><span class="ic-warn">⚠</span>Data flow mapping for cross-border transfers (incomplete)</div>
+      </div>
+      <div>
+        <div class="dp-col-title">→ Recommended Actions</div>
+        <div class="dp-item"><span class="ic-act">→</span>Extend vendor risk programme to tier 2 and 3 suppliers (NIS2 Art. 21(2)(d))</div>
+        <div class="dp-item"><span class="ic-act">→</span>Develop asset classification register by risk and criticality</div>
+        <div class="dp-item"><span class="ic-act">→</span>Formalise preventive control review on 6-month cycle</div>
+        <div class="dp-item"><span class="ic-act">→</span>Complete DPIA for cross-border data transfer flows (GDPR Art. 35)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- D03 detail -->
+  <div class="detail-panel" id="dp-2">
+    <div class="dp-header">
+      <span class="dp-title">Domain 03 — Incident Preparedness &amp; Response · Evidence Detail</span>
+      <button class="dp-close" onclick="toggleDomain(2)">✕</button>
+    </div>
+    <div class="dp-grid">
+      <div>
+        <div class="dp-col-title">✔ Evidence Covered</div>
+        <div class="dp-item"><span class="ic-ok">✓</span>Incident Response Plan v3.1 — approved Mar 2026</div>
+        <div class="dp-item"><span class="ic-ok">✓</span>Tabletop exercise completed Dec 2025 with findings documented</div>
+        <div class="dp-item"><span class="ic-ok">✓</span>DPA breach notification procedure documented</div>
+        <div class="dp-item"><span class="ic-ok">✓</span>IR team assigned with on-call duties and escalation contacts</div>
+        <div class="dp-item"><span class="ic-warn">⚠</span>Business Continuity Plan — not tested in 18 months</div>
+      </div>
+      <div>
+        <div class="dp-col-title">✗ Missing or Weak Evidence</div>
+        <div class="dp-item"><span class="ic-bad">✗</span>NIS2-compliant escalation timeline procedure (24h/72h not explicit)</div>
+        <div class="dp-item"><span class="ic-bad">✗</span>Post-incident review reports (last 2 incidents undocumented)</div>
+        <div class="dp-item"><span class="ic-warn">⚠</span>Crisis communication plan (exists in draft only)</div>
+      </div>
+      <div>
+        <div class="dp-col-title">→ Recommended Actions</div>
+        <div class="dp-item"><span class="ic-act">→</span>Codify NIS2 Art. 23 timelines: 24h early warning, 72h full notification</div>
+        <div class="dp-item"><span class="ic-act">→</span>Implement mandatory post-incident review as standard procedure</div>
+        <div class="dp-item"><span class="ic-act">→</span>Finalise and approve crisis communication plan</div>
+        <div class="dp-item"><span class="ic-act">→</span>Schedule BCP live test exercise before Q3 2026</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- D04 detail -->
+  <div class="detail-panel" id="dp-3">
+    <div class="dp-header">
+      <span class="dp-title">Domain 04 — Documentation &amp; Evidentiary Capacity · Evidence Detail</span>
+      <button class="dp-close" onclick="toggleDomain(3)">✕</button>
+    </div>
+    <div class="dp-grid">
+      <div>
+        <div class="dp-col-title">✔ Evidence Covered</div>
+        <div class="dp-item"><span class="ic-ok">✓</span>GDPR Record of Processing Activities (RoPA) — current, Jan 2026</div>
+        <div class="dp-item"><span class="ic-ok">✓</span>Data Protection Policy — approved and in force</div>
+        <div class="dp-item"><span class="ic-ok">✓</span>Staff cybersecurity awareness training records (2025)</div>
+        <div class="dp-item"><span class="ic-warn">⚠</span>Access management policy — not reviewed since 2024</div>
+      </div>
+      <div>
+        <div class="dp-col-title">✗ Missing or Weak Evidence</div>
+        <div class="dp-item"><span class="ic-bad">✗</span>Centralised evidence repository with version control</div>
+        <div class="dp-item"><span class="ic-bad">✗</span>Privileged access audit trail / PAM logging</div>
+        <div class="dp-item"><span class="ic-bad">✗</span>Data retention and disposal certificates</div>
+        <div class="dp-item"><span class="ic-warn">⚠</span>DPIAs for AI-assisted processing activities (3 of 7 incomplete)</div>
+      </div>
+      <div>
+        <div class="dp-col-title">→ Recommended Actions</div>
+        <div class="dp-item"><span class="ic-act">→</span>Deploy centralised GRC documentation platform with audit trail</div>
+        <div class="dp-item"><span class="ic-act">→</span>Implement PAM solution with centralised logging (ISO 27001 A.9.4.4)</div>
+        <div class="dp-item"><span class="ic-act">→</span>Complete outstanding DPIAs for AI-assisted processing (GDPR Art. 35)</div>
+        <div class="dp-item"><span class="ic-act">→</span>Establish data lifecycle documentation and disposal certificate register</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- D05 detail -->
+  <div class="detail-panel" id="dp-4">
+    <div class="dp-header">
+      <span class="dp-title">Domain 05 — Review &amp; Continuous Improvement · Evidence Detail</span>
+      <button class="dp-close" onclick="toggleDomain(4)">✕</button>
+    </div>
+    <div class="dp-grid">
+      <div>
+        <div class="dp-col-title">✔ Evidence Covered</div>
+        <div class="dp-item"><span class="ic-ok">✓</span>Annual internal cybersecurity audit report — 2025 completed</div>
+        <div class="dp-item"><span class="ic-ok">✓</span>Cybersecurity KPI dashboard — active and monitored quarterly</div>
+        <div class="dp-item"><span class="ic-ok">✓</span>External benchmarking report (2024 — sector comparison)</div>
+        <div class="dp-item"><span class="ic-ok">✓</span>Corrective action tracking log — linked to audit findings</div>
+        <div class="dp-item"><span class="ic-warn">⚠</span>Regulatory change monitoring — manual process, not systematic</div>
+      </div>
+      <div>
+        <div class="dp-col-title">✗ Missing or Weak Evidence</div>
+        <div class="dp-item"><span class="ic-bad">✗</span>Formal maturity model assessment with documented baseline</div>
+        <div class="dp-item"><span class="ic-warn">⚠</span>Improvement roadmap linked to audit findings (informal, no owners)</div>
+        <div class="dp-item"><span class="ic-warn">⚠</span>Control effectiveness review frequency (ad hoc — no fixed cycle)</div>
+      </div>
+      <div>
+        <div class="dp-col-title">→ Recommended Actions</div>
+        <div class="dp-item"><span class="ic-act">→</span>Conduct formal maturity assessment using C2M2 or CMMI framework</div>
+        <div class="dp-item"><span class="ic-act">→</span>Link audit findings to formal improvement roadmap with named owners</div>
+        <div class="dp-item"><span class="ic-act">→</span>Automate regulatory change monitoring and establish alert process</div>
+        <div class="dp-item"><span class="ic-act">→</span>Define fixed semi-annual control effectiveness review cycle</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BOTTOM TABS SECTION ── -->
+  <div class="section-hdr" style="margin-top:24px;">
+    <span class="section-hdr-title">Evidence &amp; Governance Detail</span>
+  </div>
+
+  <div class="tabs-section">
+    <div class="tabs-bar">
+      <button class="tab-btn active" onclick="switchTab(0, this)">
+        Evidence Coverage
+        <span class="tab-pill on" id="pill-0">58</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab(1, this)">
+        Missing &amp; Weak Evidence
+        <span class="tab-pill" id="pill-1">11</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab(2, this)">
+        Priority Governance Actions
+        <span class="tab-pill" id="pill-2">8</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab(3, this)">
+        Board-Ready Summary
+      </button>
+    </div>
+
+    <!-- ── TAB 0: Evidence Coverage ── -->
+    <div class="tab-pane active" id="tab-0">
+      <table class="ev-table">
+        <thead>
+          <tr>
+            <th style="width:44px">#</th>
+            <th>Evidence Item</th>
+            <th style="width:170px">Domain</th>
+            <th style="width:106px">Status</th>
+            <th style="width:140px">Framework Ref.</th>
+            <th>Observation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:var(--gray-400);font-weight:600;font-size:11px">E01</td>
+            <td style="font-weight:500">Cybersecurity Policy (corporate)</td>
+            <td style="color:var(--gray-500)">D01 — Governance</td>
+            <td><span class="ev-badge ev-ok">✓ Covered</span></td>
+            <td style="color:var(--gray-400);font-size:11px">NIS2 Art. 21(2)(a)</td>
+            <td style="color:var(--gray-500)">Approved and in force. Last reviewed Q1 2025.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);font-weight:600;font-size:11px">E02</td>
+            <td style="font-weight:500">Board cyber risk appetite statement</td>
+            <td style="color:var(--gray-500)">D01 — Governance</td>
+            <td><span class="ev-badge ev-missing">✗ Missing</span></td>
+            <td style="color:var(--gray-400);font-size:11px">NIS2 Art. 20 / MDVC §3.1</td>
+            <td style="color:var(--gray-500)">No formal statement documented at board level.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);font-weight:600;font-size:11px">E03</td>
+            <td style="font-weight:500">CISO appointment and board reporting line</td>
+            <td style="color:var(--gray-500)">D01 — Governance</td>
+            <td><span class="ev-badge ev-ok">✓ Covered</span></td>
+            <td style="color:var(--gray-400);font-size:11px">MDVC §3.2</td>
+            <td style="color:var(--gray-500)">CISO reports to CEO; quarterly board briefings established.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);font-weight:600;font-size:11px">E04</td>
+            <td style="font-weight:500">Roles and responsibilities matrix (RACI)</td>
+            <td style="color:var(--gray-500)">D01 — Governance</td>
+            <td><span class="ev-badge ev-ok">✓ Covered</span></td>
+            <td style="color:var(--gray-400);font-size:11px">ISO 27001 A.6.1.1</td>
+            <td style="color:var(--gray-500)">Full RACI documented and communicated to stakeholders.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);font-weight:600;font-size:11px">E05</td>
+            <td style="font-weight:500">Board cybersecurity training records</td>
+            <td style="color:var(--gray-500)">D01 — Governance</td>
+            <td><span class="ev-badge ev-partial">⚠ Partial</span></td>
+            <td style="color:var(--gray-400);font-size:11px">NIS2 Art. 20(2)</td>
+            <td style="color:var(--gray-500)">3 of 7 board members completed training. Remaining incomplete.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);font-weight:600;font-size:11px">E06</td>
+            <td style="font-weight:500">Corporate risk register</td>
+            <td style="color:var(--gray-500)">D02 — Risk Mgmt</td>
+            <td><span class="ev-badge ev-ok">✓ Covered</span></td>
+            <td style="color:var(--gray-400);font-size:11px">ISO 27001 A.6.1.2</td>
+            <td style="color:var(--gray-500)">Updated Feb 2026. Cyber risks integrated into enterprise register.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);font-weight:600;font-size:11px">E07</td>
+            <td style="font-weight:500">Third-party / supply chain risk assessment</td>
+            <td style="color:var(--gray-500)">D02 — Risk Mgmt</td>
+            <td><span class="ev-badge ev-partial">⚠ Partial</span></td>
+            <td style="color:var(--gray-400);font-size:11px">NIS2 Art. 21(2)(d)</td>
+            <td style="color:var(--gray-500)">Tier 1 vendors assessed only. Tiers 2 and 3 not evaluated.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);font-weight:600;font-size:11px">E08</td>
+            <td style="font-weight:500">Penetration test report (external)</td>
+            <td style="color:var(--gray-500)">D02 — Risk Mgmt</td>
+            <td><span class="ev-badge ev-ok">✓ Covered</span></td>
+            <td style="color:var(--gray-400);font-size:11px">MDVC §4.3</td>
+            <td style="color:var(--gray-500)">External pentest Nov 2025. Remediation plan tracked and active.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);font-weight:600;font-size:11px">E09</td>
+            <td style="font-weight:500">Asset inventory classified by criticality</td>
+            <td style="color:var(--gray-500)">D02 — Risk Mgmt</td>
+            <td><span class="ev-badge ev-missing">✗ Missing</span></td>
+            <td style="color:var(--gray-400);font-size:11px">ISO 27001 A.8.1.1</td>
+            <td style="color:var(--gray-500)">Asset list exists but no risk-based criticality classification applied.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);font-weight:600;font-size:11px">E10</td>
+            <td style="font-weight:500">Incident Response Plan</td>
+            <td style="color:var(--gray-500)">D03 — Incident</td>
+            <td><span class="ev-badge ev-ok">✓ Covered</span></td>
+            <td style="color:var(--gray-400);font-size:11px">NIS2 Art. 21(2)(b)</td>
+            <td style="color:var(--gray-500)">Version 3.1 approved Mar 2026. Tested via tabletop exercise Dec 2025.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);font-weight:600;font-size:11px">E11</td>
+            <td style="font-weight:500">NIS2 breach notification procedure</td>
+            <td style="color:var(--gray-500)">D03 — Incident</td>
+            <td><span class="ev-badge ev-partial">⚠ Partial</span></td>
+            <td style="color:var(--gray-400);font-size:11px">NIS2 Art. 23</td>
+            <td style="color:var(--gray-500)">Procedure documented but does not explicitly codify 24h/72h timelines.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);font-weight:600;font-size:11px">E12</td>
+            <td style="font-weight:500">Post-incident review reports</td>
+            <td style="color:var(--gray-500)">D03 — Incident</td>
+            <td><span class="ev-badge ev-missing">✗ Missing</span></td>
+            <td style="color:var(--gray-400);font-size:11px">MDVC §5.4</td>
+            <td style="color:var(--gray-500)">Last 2 incidents processed without formal post-incident documentation.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);font-weight:600;font-size:11px">E13</td>
+            <td style="font-weight:500">GDPR Record of Processing Activities (RoPA)</td>
+            <td style="color:var(--gray-500)">D04 — Docs</td>
+            <td><span class="ev-badge ev-ok">✓ Covered</span></td>
+            <td style="color:var(--gray-400);font-size:11px">GDPR Art. 30</td>
+            <td style="color:var(--gray-500)">RoPA complete and current. Last updated Jan 2026.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);font-weight:600;font-size:11px">E14</td>
+            <td style="font-weight:500">Privileged access audit trail (PAM logging)</td>
+            <td style="color:var(--gray-500)">D04 — Docs</td>
+            <td><span class="ev-badge ev-missing">✗ Missing</span></td>
+            <td style="color:var(--gray-400);font-size:11px">ISO 27001 A.9.4.4 / MDVC §6.2</td>
+            <td style="color:var(--gray-500)">No centralised PAM logging. Admin actions not systematically recorded.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);font-weight:600;font-size:11px">E15</td>
+            <td style="font-weight:500">DPIAs for high-risk processing activities</td>
+            <td style="color:var(--gray-500)">D04 — Docs</td>
+            <td><span class="ev-badge ev-partial">⚠ Partial</span></td>
+            <td style="color:var(--gray-400);font-size:11px">GDPR Art. 35</td>
+            <td style="color:var(--gray-500)">4 of 7 DPIAs completed. 3 outstanding for AI-assisted processing.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);font-weight:600;font-size:11px">E16</td>
+            <td style="font-weight:500">Annual internal cybersecurity audit report</td>
+            <td style="color:var(--gray-500)">D05 — Review</td>
+            <td><span class="ev-badge ev-ok">✓ Covered</span></td>
+            <td style="color:var(--gray-400);font-size:11px">MDVC §7.1</td>
+            <td style="color:var(--gray-500)">2025 audit report completed. Findings tracked in corrective action log.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);font-weight:600;font-size:11px">E17</td>
+            <td style="font-weight:500">Formal maturity model assessment</td>
+            <td style="color:var(--gray-500)">D05 — Review</td>
+            <td><span class="ev-badge ev-missing">✗ Missing</span></td>
+            <td style="color:var(--gray-400);font-size:11px">MDVC §7.3</td>
+            <td style="color:var(--gray-500)">No formal maturity baseline established. Self-assessment is informal.</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);font-weight:600;font-size:11px">E18</td>
+            <td style="font-weight:500">Cybersecurity KPI dashboard</td>
+            <td style="color:var(--gray-500)">D05 — Review</td>
+            <td><span class="ev-badge ev-ok">✓ Covered</span></td>
+            <td style="color:var(--gray-400);font-size:11px">MDVC §7.2</td>
+            <td style="color:var(--gray-500)">Active dashboard monitored quarterly by CISO and board sub-committee.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── TAB 1: Missing & Weak Evidence ── -->
+    <div class="tab-pane" id="tab-1">
+      <div class="gap-grid">
+
+        <div class="gap-card crit">
+          <div class="gap-domain">D04 — Documentation</div>
+          <div class="gap-title">Privileged Access Audit Trail (PAM Logging)</div>
+          <div class="gap-desc">No centralised privileged access management logging is in place. Administrative and privileged user actions are not systematically recorded, creating significant evidentiary and regulatory exposure under ISO 27001 A.9.4.4 and MDVC §6.2.</div>
+          <span class="gap-sev sev-crit">● Critical Gap</span>
+        </div>
+
+        <div class="gap-card crit">
+          <div class="gap-domain">D02 — Risk Management</div>
+          <div class="gap-title">Supply Chain Risk — Tier 2 &amp; 3 Vendors</div>
+          <div class="gap-desc">Third-party risk assessment covers only primary (tier 1) vendors. Indirect supply chain exposure is unaddressed, in direct conflict with NIS2 Art. 21(2)(d) obligations for essential and important entities.</div>
+          <span class="gap-sev sev-crit">● Critical Gap</span>
+        </div>
+
+        <div class="gap-card high">
+          <div class="gap-domain">D01 — Governance</div>
+          <div class="gap-title">Board Cyber Risk Appetite Statement</div>
+          <div class="gap-desc">No formal board-level cyber risk appetite statement is documented. This is a foundational governance requirement under MDVC §3.1 and the management accountability provisions of NIS2 Art. 20.</div>
+          <span class="gap-sev sev-high">● High Priority</span>
+        </div>
+
+        <div class="gap-card high">
+          <div class="gap-domain">D03 — Incident</div>
+          <div class="gap-title">NIS2 Notification Timeline Formalisation</div>
+          <div class="gap-desc">The current breach notification procedure does not explicitly codify the 24-hour early warning and 72-hour complete notification deadlines required by NIS2 Art. 23 for significant incidents.</div>
+          <span class="gap-sev sev-high">● High Priority</span>
+        </div>
+
+        <div class="gap-card high">
+          <div class="gap-domain">D04 — Documentation</div>
+          <div class="gap-title">DPIAs for AI-Assisted Processing Activities</div>
+          <div class="gap-desc">Three of seven identified high-risk processing operations lack a completed DPIA. Processing activities involving AI-assisted profiling and cross-border data flows are priority. Required under GDPR Art. 35.</div>
+          <span class="gap-sev sev-high">● High Priority</span>
+        </div>
+
+        <div class="gap-card medium">
+          <div class="gap-domain">D03 — Incident</div>
+          <div class="gap-title">Post-Incident Review Documentation</div>
+          <div class="gap-desc">The last two resolved incidents were not documented through a formal post-incident review process. Absence of lessons-learned records weakens continuous improvement capability and evidentiary position.</div>
+          <span class="gap-sev sev-medium">● Medium Priority</span>
+        </div>
+
+        <div class="gap-card medium">
+          <div class="gap-domain">D02 — Risk Management</div>
+          <div class="gap-title">Asset Inventory Classified by Criticality</div>
+          <div class="gap-desc">An asset list exists but no risk-based criticality classification has been applied. Without a classified inventory, prioritisation of protective controls is difficult to evidence to regulators or auditors.</div>
+          <span class="gap-sev sev-medium">● Medium Priority</span>
+        </div>
+
+        <div class="gap-card medium">
+          <div class="gap-domain">D05 — Review</div>
+          <div class="gap-title">Formal Maturity Model Assessment</div>
+          <div class="gap-desc">No formal cybersecurity maturity baseline has been established. Current self-assessment is informal and cannot be compared across periods or benchmarked against sector peers. Required under MDVC §7.3.</div>
+          <span class="gap-sev sev-medium">● Medium Priority</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── TAB 2: Priority Actions ── -->
+    <div class="tab-pane" id="tab-2">
+      <div class="action-list">
+
+        <div class="action-item">
+          <div class="action-num num-red">1</div>
+          <div class="action-body">
+            <div class="action-title">Deploy Privileged Access Management (PAM) logging and centralised audit trail</div>
+            <div class="action-desc">Implement a PAM solution with centralised, tamper-evident logging for all privileged and administrative user actions. This is a prerequisite for evidentiary capacity under ISO 27001 A.9.4.4 and MDVC §6.2. Evaluate specialised PAM platforms (e.g. CyberArk, BeyondTrust) or integration with existing SIEM.</div>
+            <div class="action-tags">
+              <span class="action-tag">D04 — Documentation</span>
+              <span class="action-tag">ISO 27001 A.9.4.4</span>
+              <span class="action-tag">MDVC §6.2</span>
+            </div>
+          </div>
+          <div class="action-meta">
+            <span class="priority-badge pr-crit">Critical</span>
+            <span class="action-deadline">Target: Jun 2026</span>
+          </div>
+        </div>
+
+        <div class="action-item">
+          <div class="action-num num-red">2</div>
+          <div class="action-body">
+            <div class="action-title">Extend third-party risk programme to tier 2 and tier 3 supply chain</div>
+            <div class="action-desc">Current vendor risk assessment covers only primary (tier 1) suppliers. Map all critical indirect dependencies, apply risk questionnaires to tier 2 suppliers, and establish a monitoring cadence. Directly addresses NIS2 Art. 21(2)(d) obligations for essential and important entities.</div>
+            <div class="action-tags">
+              <span class="action-tag">D02 — Risk Mgmt</span>
+              <span class="action-tag">NIS2 Art. 21(2)(d)</span>
+            </div>
+          </div>
+          <div class="action-meta">
+            <span class="priority-badge pr-crit">Critical</span>
+            <span class="action-deadline">Target: Jul 2026</span>
+          </div>
+        </div>
+
+        <div class="action-item">
+          <div class="action-num num-amber">3</div>
+          <div class="action-body">
+            <div class="action-title">Draft and adopt a formal board-level cyber risk appetite statement</div>
+            <div class="action-desc">The board must formally document and approve its cyber risk tolerance thresholds. Recommend inclusion as a resolution at the next scheduled board meeting. This is a foundational governance artefact under MDVC §3.1 and aligns with NIS2 management accountability requirements.</div>
+            <div class="action-tags">
+              <span class="action-tag">D01 — Governance</span>
+              <span class="action-tag">NIS2 Art. 20</span>
+              <span class="action-tag">MDVC §3.1</span>
+            </div>
+          </div>
+          <div class="action-meta">
+            <span class="priority-badge pr-high">High</span>
+            <span class="action-deadline">Target: Jun 2026</span>
+          </div>
+        </div>
+
+        <div class="action-item">
+          <div class="action-num num-amber">4</div>
+          <div class="action-body">
+            <div class="action-title">Update breach notification procedure with NIS2-compliant escalation timelines</div>
+            <div class="action-desc">Revise the existing notification procedure to explicitly codify the 24-hour early warning obligation and the 72-hour detailed incident notification deadline as required by NIS2 Art. 23. Add escalation flowchart, responsible party designations, and contact list for competent national authority.</div>
+            <div class="action-tags">
+              <span class="action-tag">D03 — Incident</span>
+              <span class="action-tag">NIS2 Art. 23</span>
+            </div>
+          </div>
+          <div class="action-meta">
+            <span class="priority-badge pr-high">High</span>
+            <span class="action-deadline">Target: May 2026</span>
+          </div>
+        </div>
+
+        <div class="action-item">
+          <div class="action-num num-amber">5</div>
+          <div class="action-body">
+            <div class="action-title">Complete outstanding DPIAs for AI-assisted and high-risk processing activities</div>
+            <div class="action-desc">Three high-risk processing operations remain without a completed DPIA. Priority areas: (1) AI-assisted recruitment screening, (2) automated behavioural profiling, (3) cross-border data transfer flows. All required under GDPR Art. 35. Assign DPO as owner with 60-day completion deadline.</div>
+            <div class="action-tags">
+              <span class="action-tag">D04 — Documentation</span>
+              <span class="action-tag">GDPR Art. 35</span>
+            </div>
+          </div>
+          <div class="action-meta">
+            <span class="priority-badge pr-high">High</span>
+            <span class="action-deadline">Target: Jul 2026</span>
+          </div>
+        </div>
+
+        <div class="action-item">
+          <div class="action-num num-blue">6</div>
+          <div class="action-body">
+            <div class="action-title">Implement a centralised compliance documentation and evidence management system</div>
+            <div class="action-desc">Establish a structured, version-controlled repository to consolidate all compliance artefacts across departments. Evaluate purpose-built GRC platforms or structured document management systems with audit trail functionality. Directly improves evidentiary capacity and regulatory audit-readiness.</div>
+            <div class="action-tags">
+              <span class="action-tag">D04 — Documentation</span>
+              <span class="action-tag">MDVC §6.1</span>
+            </div>
+          </div>
+          <div class="action-meta">
+            <span class="priority-badge pr-medium">Medium</span>
+            <span class="action-deadline">Target: Sep 2026</span>
+          </div>
+        </div>
+
+        <div class="action-item">
+          <div class="action-num num-blue">7</div>
+          <div class="action-body">
+            <div class="action-title">Conduct formal cybersecurity maturity model assessment and establish baseline</div>
+            <div class="action-desc">Commission a formal maturity assessment using a recognised model (C2M2, CMMI-Cybersecurity, or MDVC native maturity scale). A documented baseline enables longitudinal tracking of improvement across assessment cycles and supports board-level governance reporting.</div>
+            <div class="action-tags">
+              <span class="action-tag">D05 — Review</span>
+              <span class="action-tag">MDVC §7.3</span>
+            </div>
+          </div>
+          <div class="action-meta">
+            <span class="priority-badge pr-medium">Medium</span>
+            <span class="action-deadline">Target: Sep 2026</span>
+          </div>
+        </div>
+
+        <div class="action-item">
+          <div class="action-num num-blue">8</div>
+          <div class="action-body">
+            <div class="action-title">Schedule and deliver mandatory board cybersecurity literacy training programme</div>
+            <div class="action-desc">All board members must complete structured cybersecurity awareness training to meet NIS2 Art. 20(2) management accountability requirements. Minimum programme: governance obligations, cyber risk fundamentals, incident escalation roles, and regulatory liability. Recommend annual cadence with attendance recording.</div>
+            <div class="action-tags">
+              <span class="action-tag">D01 — Governance</span>
+              <span class="action-tag">NIS2 Art. 20(2)</span>
+            </div>
+          </div>
+          <div class="action-meta">
+            <span class="priority-badge pr-medium">Medium</span>
+            <span class="action-deadline">Target: Q3 2026</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── TAB 3: Board-Ready Summary ── -->
+    <div class="tab-pane" id="tab-3">
+
+      <div class="advisory-box">
+        <span>⚠</span>
+        <span><strong>Advisory note:</strong> The following summary is generated for board-level briefing purposes based on structured assessment data. It should be reviewed by the designated compliance officer or legal counsel before formal board submission. It does not constitute legal advice, audit opinion, or regulatory certification of compliance.</span>
+      </div>
+
+      <div class="board-grid">
+
+        <div class="board-box board-box-full" style="background:var(--gray-50);">
+          <div class="board-box-title">📊 Executive Assessment Overview</div>
+          <div class="board-narrative">
+            As of <strong>22 April 2026</strong>, Acme Corp S.A. achieves an overall MDVC Diligence Score of <strong>71 out of 100</strong>, placing the organisation in the <strong>"Adequate — Governance Review Recommended"</strong> tier under the MDVC v2.1 framework, cross-referenced against the NIS2 Directive and GDPR. This assessment evaluates five cybersecurity governance domains across <strong>58 applicable evidence criteria</strong>, of which 47 have been reviewed and assessed. Coverage confidence stands at <strong>78%</strong>, reflecting a moderately complete evidence submission.
+            <br><br>
+            The organisation demonstrates a solid governance foundation — with an appointed CISO, an active board-level cybersecurity policy, a tested incident response plan, and an operational annual audit cycle. However, two domains fall below the adequate threshold and require targeted remediation before the next mandatory assessment cycle: <strong>Domain 02 — Risk Management &amp; Prevention (64/100)</strong> and <strong>Domain 04 — Documentation &amp; Evidentiary Capacity (61/100)</strong>. Two critical evidence gaps — the absence of privileged access audit trail and unassessed supply chain tiers — represent the most significant immediate exposures.
+          </div>
+        </div>
+
+        <div class="board-box">
+          <div class="board-box-title">✅ Principal Governance Strengths</div>
+          <div class="board-findings">
+            <div class="bfind"><div class="bdot bdot-green"></div>Governance structure with appointed CISO, defined reporting line, and board-level policy framework is documented and in force.</div>
+            <div class="bfind"><div class="bdot bdot-green"></div>Incident response capacity is functional: tested response plan (v3.1), IR team assigned, and tabletop exercise completed Dec 2025.</div>
+            <div class="bfind"><div class="bdot bdot-green"></div>GDPR documentation is substantially complete: RoPA, Data Protection Policy, and staff training records are current.</div>
+            <div class="bfind"><div class="bdot bdot-green"></div>Annual internal audit cycle with corrective action tracking is established and operational.</div>
+            <div class="bfind"><div class="bdot bdot-green"></div>External penetration testing is conducted annually with active remediation tracking.</div>
+          </div>
+        </div>
+
+        <div class="board-box">
+          <div class="board-box-title">⚠️ Principal Vulnerabilities &amp; Exposures</div>
+          <div class="board-findings">
+            <div class="bfind"><div class="bdot bdot-red"></div>No privileged access audit trail — creates material evidentiary gap and regulatory exposure (ISO 27001 A.9.4.4 / MDVC §6.2).</div>
+            <div class="bfind"><div class="bdot bdot-red"></div>Supply chain risk programme does not cover tier 2/3 vendors — potential NIS2 Art. 21(2)(d) non-compliance.</div>
+            <div class="bfind"><div class="bdot bdot-amber"></div>Incident notification procedure does not explicitly meet NIS2 Art. 23 timeline requirements (24h/72h).</div>
+            <div class="bfind"><div class="bdot bdot-amber"></div>Three DPIAs outstanding for AI-assisted processing — GDPR Art. 35 non-compliance exposure.</div>
+            <div class="bfind"><div class="bdot bdot-amber"></div>No formal board cyber risk appetite statement — foundational governance accountability gap.</div>
+          </div>
+        </div>
+
+        <div class="board-box">
+          <div class="board-box-title">🎯 Recommended Board Resolutions</div>
+          <div class="board-findings">
+            <div class="bfind"><div class="bdot bdot-red"></div>Authorise and resource deployment of centralised PAM logging. <strong>Target: Jun 2026.</strong></div>
+            <div class="bfind"><div class="bdot bdot-red"></div>Direct management to extend vendor risk programme to tier 2/3 supply chain. <strong>Target: Jul 2026.</strong></div>
+            <div class="bfind"><div class="bdot bdot-amber"></div>Adopt formal cyber risk appetite statement as a board resolution at next scheduled meeting.</div>
+            <div class="bfind"><div class="bdot bdot-amber"></div>Approve updated breach notification procedure aligned with NIS2 Art. 23. <strong>Target: May 2026.</strong></div>
+            <div class="bfind"><div class="bdot bdot-amber"></div>Direct DPO to complete outstanding DPIAs within 60 days. Confirm DPO progress at next board sub-committee.</div>
+          </div>
+        </div>
+
+        <div class="board-box board-box-full">
+          <div class="board-box-title">📅 Milestone Schedule &amp; Review Cadence</div>
+          <div class="board-narrative">
+            The following milestones are recommended for management reporting to the board or its designated governance sub-committee:
+            <strong>May 2026</strong> — NIS2 Art. 23-compliant notification procedure approved and trained to IR team.
+            <strong>June 2026</strong> — PAM logging solution deployed; board cyber risk appetite statement adopted as formal resolution.
+            <strong>July 2026</strong> — Mandatory assessment review cycle; supply chain risk programme extended to tier 2 vendors; outstanding DPIAs completed.
+            <strong>September 2026</strong> — Formal cybersecurity maturity model baseline established; GRC documentation platform evaluation and procurement decision.
+            <br><br>
+            Progress against these milestones should be reported to the board or designated governance sub-committee on a <strong>quarterly basis</strong>. The next mandatory full assessment under the MDVC framework is scheduled for <strong>22 July 2026</strong>. Interim evidence updates may be submitted between cycles to reflect completed remediation actions.
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /tabs-section -->
+
+  <!-- ── FOOTER ── -->
+  <div class="footer">
+    <div class="footer-disc">
+      <strong>MDVC Platform — Academic Semi-Prototype v0.1</strong> &nbsp;·&nbsp; This dashboard is a structured governance assessment tool. Scores are based on evidence submitted and reviewed under the MDVC framework. They do not constitute legal advice, regulatory certification, or external audit opinion. Scores are interpretive indicators intended to support governance decision-making.
+      <br>Framework references: NIS2 Directive (EU) 2022/2555 &nbsp;·&nbsp; GDPR (EU) 2016/679 &nbsp;·&nbsp; ISO/IEC 27001:2022 &nbsp;·&nbsp; MDVC v2.1
+    </div>
+    <div class="footer-right">
+      Assessment v2.4 · Generated 22 Apr 2026<br>
+      MDVC Platform &copy; 2026 · Dashboard<br>
+      <span style="color:var(--gray-300)">TFG — Business &amp; Technology · Academic Semi-Prototype</span>
+    </div>
+  </div>
+
+</main><!-- /main -->
+
+<script>
+  // ── Score derivation toggle ──────────────────────────────────
+  function toggleMethod(btn) {
+    const body = document.getElementById('scoreMethodBody');
+    const isOpen = body.classList.contains('visible');
+    body.classList.toggle('visible');
+    btn.classList.toggle('open');
+  }
+
+  // ── Domain card expand/collapse ──────────────────────────────
+  function toggleDomain(index) {
+    const cards  = document.querySelectorAll('.domain-card');
+    const panels = document.querySelectorAll('.detail-panel');
+    const card   = cards[index];
+    const panel  = panels[index];
+    const wasActive = card.classList.contains('active');
+
+    // Close all first
+    cards.forEach(c  => c.classList.remove('active'));
+    panels.forEach(p => p.classList.remove('active'));
+
+    // Toggle expand hints
+    document.querySelectorAll('.d-expand').forEach(el => {
+      el.textContent = '▾ View evidence detail';
+    });
+
+    if (!wasActive) {
+      card.classList.add('active');
+      panel.classList.add('active');
+      card.querySelector('.d-expand').textContent = '▴ Collapse detail';
+      setTimeout(() => {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 60);
+    }
+  }
+
+  // ── Tab switching ────────────────────────────────────────────
+  function switchTab(index, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-pill').forEach(p => p.classList.remove('on'));
+
+    btn.classList.add('active');
+    document.getElementById('tab-' + index).classList.add('active');
+
+    const pill = document.getElementById('pill-' + index);
+    if (pill) pill.classList.add('on');
+  }
+
+  // ── Header nav links (cosmetic, SPA-style) ───────────────────
+  document.querySelectorAll('.header-nav a').forEach(a => {
+    a.addEventListener('click', () => {
+      document.querySelectorAll('.header-nav a').forEach(x => x.classList.remove('active'));
+      a.classList.add('active');
+    });
+  });
+</script>
+
+<div style="position:fixed;bottom:0;left:0;right:0;background:#1a2f5e;color:rgba(255,255,255,0.75);font-size:11px;font-family:Inter,sans-serif;text-align:center;padding:5px 12px;z-index:999;border-top:1px solid rgba(255,255,255,0.1);">
+  ⚠ MDVC Platform — Academic Prototype · Browser-executable front-end with mock data · No backend connected · TFG Alberto Martín Franco · UCJC 2026
+</div>
+</body>
+</html>
